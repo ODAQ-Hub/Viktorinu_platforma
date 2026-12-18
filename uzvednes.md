@@ -64,3 +64,12 @@ Katram posmam: galvenā uzvedne, ko MI izdarīja, un MI kļūdas (kas bija nepar
 **Rezultāts:** Pieteikšanās ar paroli no `VADITAJA_PAROLE`. Sesija ir parakstīta sīkdatne (HMAC ar `SESIJAS_ATSLEGA`, derīga 12 h), `httpOnly`, `SameSite=Strict`, Render vidē `Secure`. Visas `/vaditajs/...` lapas bez sesijas novirza uz pieteikšanos (GET) vai atgriež 401 (POST). Labošanas pogas un pareizās atbildes tēmas skatā redz tikai vadītājs. 5 nepareizas paroles → 15 min bloķēšana. Pēc pieteikšanās novirza tikai uz šīs vietnes lapām. Drošības galvenes (`X-Frame-Options: DENY` u.c.). 7 jauni testi (kopā 22).
 
 **Piezīme:** Pārbaudot ar curl, ārēja adrese `//laun.lv` novirzīja uz `/laun.lv`, nevis `/temas`. Pārbaude ar Node `fetch` parādīja, ka lietotne strādā pareizi: Windows Git Bash pirms curl palaišanas argumentu ar `//` pārveidoja par ceļu `/laun.lv`.
+
+## 6. posms: Publicēšana Render
+
+**Uzvedne:** "vispirms 7. posms, tad Render" un "jā, nosūti" (kods nosūtīts uz GitHub pēc noslēpumu pārbaudes visos commit)
+
+**Rezultāts:** `render.yaml` (Blueprint): viens Web Service Frankfurtē (tuvu Neon `aws-eu-central-1`), `npm ci`, `npm start`, veselības pārbaude `/veseliba`, Node 22. Noslēpumus ievada Render panelī (`sync: false`), `SESIJAS_ATSLEGA` ģenerē Render. Lapa: https://viktorinu-platforma.onrender.com. Pārbaudīts publicētajā lapā: veselība (serveris + datubāze), tēmu saraksts un meklēšana, atbildes publiski neredzamas, vadītāja lapas aizsargātas, drošības galvenes, telefona izkārtojums.
+
+**MI kļūdas:**
+- Pirmais Render deploy neizdevās: lietotne avarēja startā ar `Invalid URL`. MI norādījumos lika "nokopēt `DATABASE_URL` no `.env`", bet nepārbaudīja un nepateica, ka `neon init` vērtību ierakstīja pēdiņās (`DATABASE_URL="postgresql://…"`). Node `dotenv` pēdiņas noņem, Render nē. Pamanīju pēc Render žurnāla; MI pievienoja skaidru latvisku kļūdas paziņojumu (bez adreses izdrukāšanas, jo tajā ir parole), un vadītājs Render panelī noņēma pēdiņas.

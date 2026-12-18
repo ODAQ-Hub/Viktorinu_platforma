@@ -2,6 +2,8 @@
 
 Tīmekļa lietotne, kurā vadītājs ar MI palīdzību sagatavo viktorīnas tēmas un vada reāllaika spēli līdz 15 dalībniekiem. Tos pašus datus Claude var nolasīt caur MCP serveri.
 
+Publicētā lapa: https://viktorinu-platforma.onrender.com
+
 ## Tehnoloģijas
 
 Node.js 20+, Express, EJS, Socket.IO, Neon Postgres (`pg`), zod, Claude API (`@anthropic-ai/sdk`), MCP (`@modelcontextprotocol/sdk`). Publicēts Render.
@@ -35,3 +37,7 @@ npm run db:seed      # IZDZĒŠ visus datus un ieraksta sākumdatus (src/db/seed
 ```
 
 Sākumdati: 4 tēmas × 12 jautājumi ar 4 atbildēm un viena nospēlēta demo spēle (kods 482913, 6 izdomāti dalībnieki).
+
+## Publicēšana (Render)
+
+Repozitorijā ir `render.yaml`. Render panelī: **New + → Blueprint** → šis repozitorijs, tad ievadi `DATABASE_URL`, `ANTHROPIC_API_KEY` un `VADITAJA_PAROLE`. Vērtības ievadi **bez pēdiņām** (`.env` failā tās var būt pēdiņās). Bezmaksas serviss pēc 15 min bez apmeklētājiem iemieg, pirmā atvēršana pēc tam ilgst ~30–50 s.
