@@ -1,6 +1,9 @@
 # Pagaidu faili
 *.tmp
 *.log
+# LibreOffice/Office bloķēšanas faili
+.~lock.*#
+~$*
 
 # Python
 __pycache__/
@@ -10,3 +13,7 @@ __pycache__/
 .vscode/
 
 .env
+
+.node_modules/
+.neon
+node_modules/
