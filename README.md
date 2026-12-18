@@ -12,6 +12,7 @@ Node.js 20+, Express, EJS, Socket.IO, Neon Postgres (`pg`), zod, Claude API (`@a
 npm install
 cp .env.example .env     # aizpildi vērtības
 npm run dev              # http://localhost:3000
+npm test                 # automātiskie testi
 ```
 
 ## Vides mainīgie

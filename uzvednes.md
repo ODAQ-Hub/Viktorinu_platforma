@@ -34,4 +34,14 @@ Katram posmam: galvenā uzvedne, ko MI izdarīja, un MI kļūdas (kas bija nepar
 
 **Rezultāts:** `/temas` ar meklēšanu tēmas nosaukumā, aprakstā un jautājumu tekstos, kārtošanu (4 veidi) un atlasi "tikai spēlei gatavās"; `/temas/:id` ar jautājumiem un atlasi pēc grūtības. Publiskajā skatā atbildes netiek rādītas, lai dalībnieki tās neuzzinātu pirms spēles. Nederīgi parametri (`kartot=DROP`, `/temas/abc`, `?gruti=9`) neizraisa kļūdu, meklēšanā `%` un `_` tiek uztverti burtiski, `<script>` tiek attēlots kā teksts.
 
-**MI kļūdas:** Testējot ar curl, meklēšana vārdam "planēta" atgrieza 0 tēmu. MI sākumā to neuzskatīja par kļūdu un turpināja; pamanīju, salīdzinot ar gaidīto rezultātu. Cēlonis bija tests, nevis lietotne: curl adresē sūtīja garumzīmes nekodētas. Ar `plan%C4%93ta` un pārlūkā meklēšana strādā.
+**Piezīme:** Testējot ar curl, meklēšana vārdam "planēta" atgrieza 0 tēmu, lai gan jautājumā "Kura planēta atrodas vistuvāk Saulei?" tas ir. Pārbaudot atklājās, ka vainīgs bija tests, nevis lietotne: curl adresē sūtīja garumzīmes nekodētas. Ar `plan%C4%93ta` un pārlūkā meklēšana strādā.
+
+## 4. posms: Forma un datu pārbaude
+
+**Uzvedne:** "jā" (4. posms pēc CLAUDE.md: forma tēmas un jautājumu pievienošanai un labošanai, zod pārbaude ar latviskiem paziņojumiem)
+
+**Rezultāts:** Formas jaunai tēmai, tēmas labošanai, jaunam jautājumam un jautājuma labošanai (`/vaditajs/...`). zod shēmas `src/validacija/temas.js`: tieši 4 netukšas atbildes, tieši 1 pareizā, atbildes neatkārtojas, grūtība 1–3, attēla jautājumam obligāta `https://` adrese. Kļūdas redzamas gan kopsavilkumā, gan pie lauka, ievadītās vērtības saglabājas. Labojot jautājumu, atbilžu id nemainās (uz tiem atsaucas spēlētāju atbildes). 9 automātiskie testi (`npm test`). Formas testētas pagaidu Neon zarā `testi`, lai nepiesārņotu īstos datus.
+
+**MI kļūdas:**
+- Pirmajā versijā, ja forma saturēja vairākas kļūdas, lietotājs neredzēja atkārtotas atbildes un trūkstošu attēla adresi: zod 4 izlaiž `superRefine` pārbaudes, ja kāds lauks jau ir nederīgs. Pamanīju ekrānuzņēmumā (atbildes "Zelts" un "zelts" netika atzīmētas). Izlabots ar `{ when: () => true }` un tipu pārbaudēm pašā funkcijā; pievienots tests.
+- Tēmas nosaukuma unikalitāte bija reģistrjutīga: "Zinātne" un "zinātne" varēja būt divas tēmas. Pamanīju, kad tests ar "Zinātne" negaidīti izveidoja jaunu tēmu (curl garumzīmi pārvērta par "a"). Pievienots unikāls indekss uz `lower(nosaukums)`.

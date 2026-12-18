@@ -1,0 +1,26 @@
+<%- include('../partials/galva') %>
+
+<p><a href="<%= tema ? `/temas/${tema.id}` : '/temas' %>">← Atpakaļ</a></p>
+
+<h1><%= tema ? 'Labot tēmu' : 'Jauna tēma' %></h1>
+
+<form class="kartite" method="post" action="<%= tema ? `/vaditajs/temas/${tema.id}` : '/vaditajs/temas' %>" novalidate>
+  <%- include('../partials/kludu-kopsavilkums', { kludas }) %>
+
+  <label for="nosaukums">Nosaukums</label>
+  <input id="nosaukums" name="nosaukums" type="text" maxlength="100" required
+         value="<%= vertibas.nosaukums ?? '' %>"
+         <%- kludas.nosaukums ? 'aria-invalid="true" aria-describedby="nosaukums-kluda"' : '' %>>
+  <% if (kludas.nosaukums) { %><p class="lauka-kluda" id="nosaukums-kluda"><%= kludas.nosaukums %></p><% } %>
+
+  <label for="apraksts">Apraksts <span class="blavs">(nav obligāts)</span></label>
+  <textarea id="apraksts" name="apraksts" rows="3" maxlength="500"
+            <%- kludas.apraksts ? 'aria-invalid="true" aria-describedby="apraksts-kluda"' : '' %>><%= vertibas.apraksts ?? '' %></textarea>
+  <% if (kludas.apraksts) { %><p class="lauka-kluda" id="apraksts-kluda"><%= kludas.apraksts %></p><% } %>
+
+  <div class="formas-pogas">
+    <button class="poga poga-galvena" type="submit">Saglabāt</button>
+  </div>
+</form>
+
+<%- include('../partials/kajene') %>

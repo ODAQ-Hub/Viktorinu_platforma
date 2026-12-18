@@ -1,0 +1,69 @@
+<%
+  const veiduNosaukumi = { teksts: 'Tikai teksts', teksts_attels: 'Teksts ar attēlu', foto: 'Foto jautājums' };
+  const grutiNosaukumi = { 1: 'Viegls', 2: 'Vidējs', 3: 'Grūts' };
+  const kluda = (lauks) => kludas[lauks] ? `aria-invalid="true" aria-describedby="${lauks.replace('.', '-')}-kluda"` : '';
+%>
+<%- include('../partials/galva') %>
+
+<p><a href="/temas/<%= tema.id %>">← <%= tema.nosaukums %></a></p>
+
+<h1><%= jautajums ? 'Labot jautājumu' : 'Jauns jautājums' %></h1>
+<% if (jautajums && jautajums.avots === 'MI') { %>
+  <p class="blavs">Šo jautājumu sākotnēji ģenerēja MI.</p>
+<% } %>
+
+<form class="kartite" method="post"
+      action="<%= jautajums ? `/vaditajs/jautajumi/${jautajums.id}` : `/vaditajs/temas/${tema.id}/jautajumi` %>" novalidate>
+  <%- include('../partials/kludu-kopsavilkums', { kludas }) %>
+
+  <label for="teksts">Jautājums</label>
+  <textarea id="teksts" name="teksts" rows="3" maxlength="500" required <%- kluda('teksts') %>><%= vertibas.teksts ?? '' %></textarea>
+  <% if (kludas.teksts) { %><p class="lauka-kluda" id="teksts-kluda"><%= kludas.teksts %></p><% } %>
+
+  <fieldset class="atbilzu-grupa" <%- kludas.pareizas_indekss || kludas.atbildes ? 'aria-invalid="true"' : '' %>>
+    <legend>Atbildes: aizpildi visas 4 un atzīmē vienu pareizo</legend>
+    <% for (let i = 0; i < 4; i++) { const lauks = `atbildes.${i}`; %>
+      <div class="atbilde-rinda">
+        <label class="pareiza-izvele" title="Pareizā atbilde">
+          <input type="radio" name="pareiza" value="<%= i %>" <%= vertibas.pareiza === String(i) ? 'checked' : '' %>
+                 aria-label="Atbilde <%= i + 1 %> ir pareizā">
+        </label>
+        <div class="atbilde-lauks">
+          <label for="atbilde<%= i + 1 %>" class="maza-etikete"><%= i + 1 %>. atbilde</label>
+          <input id="atbilde<%= i + 1 %>" name="atbilde<%= i + 1 %>" type="text" maxlength="200" required
+                 value="<%= vertibas[`atbilde${i + 1}`] ?? '' %>" <%- kluda(lauks) %>>
+          <% if (kludas[lauks]) { %><p class="lauka-kluda" id="atbildes-<%= i %>-kluda"><%= kludas[lauks] %></p><% } %>
+        </div>
+      </div>
+    <% } %>
+    <% if (kludas.pareizas_indekss) { %><p class="lauka-kluda"><%= kludas.pareizas_indekss %></p><% } %>
+    <% if (kludas.atbildes) { %><p class="lauka-kluda"><%= kludas.atbildes %></p><% } %>
+  </fieldset>
+
+  <label for="gruti">Grūtība</label>
+  <select id="gruti" name="gruti" <%- kluda('gruti') %>>
+    <% [1, 2, 3].forEach((g) => { %>
+      <option value="<%= g %>" <%= String(vertibas.gruti) === String(g) ? 'selected' : '' %>><%= grutiNosaukumi[g] %></option>
+    <% }) %>
+  </select>
+  <% if (kludas.gruti) { %><p class="lauka-kluda" id="gruti-kluda"><%= kludas.gruti %></p><% } %>
+
+  <label for="veids">Jautājuma veids</label>
+  <select id="veids" name="veids" <%- kluda('veids') %>>
+    <% veidi.forEach((v) => { %>
+      <option value="<%= v %>" <%= vertibas.veids === v ? 'selected' : '' %>><%= veiduNosaukumi[v] %></option>
+    <% }) %>
+  </select>
+  <% if (kludas.veids) { %><p class="lauka-kluda" id="veids-kluda"><%= kludas.veids %></p><% } %>
+
+  <label for="attela_url">Attēla adrese <span class="blavs">(https://…, vajag tikai jautājumiem ar attēlu)</span></label>
+  <input id="attela_url" name="attela_url" type="text" inputmode="url" maxlength="500"
+         value="<%= vertibas.attela_url ?? '' %>" <%- kluda('attela_url') %>>
+  <% if (kludas.attela_url) { %><p class="lauka-kluda" id="attela_url-kluda"><%= kludas.attela_url %></p><% } %>
+
+  <div class="formas-pogas">
+    <button class="poga poga-galvena" type="submit">Saglabāt jautājumu</button>
+  </div>
+</form>
+
+<%- include('../partials/kajene') %>
