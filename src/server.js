@@ -6,6 +6,7 @@ import { pool } from './db/pool.js';
 import { temasRouter } from './routes/temas.js';
 import { vaditajsRouter } from './routes/vaditajs.js';
 import { miRouter } from './routes/mi.js';
+import { ieejaRouter, noteiktVaditaju, pieprasitVaditaju } from './routes/ieeja.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORTS = Number(process.env.PORT) || 3000;
@@ -15,16 +16,31 @@ const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
+// Render priekšā ir viens starpniekserveris: tad req.secure un req.ip ir pareizi
+app.set('trust proxy', 1);
+
+// Pamata drošības galvenes: lapas nedrīkst ielikt citā vietnē (clickjacking)
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'same-origin',
+  });
+  next();
+});
 
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
+app.use(noteiktVaditaju);
 
 app.get('/', (req, res) => {
   res.render('sakums', { virsraksts: 'Viktorīnu platforma' });
 });
 
 app.use(temasRouter);
+app.use(ieejaRouter); // /vaditajs/ieiet un /iziet ir pieejami bez sesijas
+app.use('/vaditajs', pieprasitVaditaju); // visas pārējās /vaditajs lapas tikai vadītājam
 app.use(vaditajsRouter);
 app.use(miRouter);
 

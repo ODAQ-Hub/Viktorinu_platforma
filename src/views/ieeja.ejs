@@ -1,0 +1,26 @@
+<%- include('partials/galva') %>
+
+<h1>Vadītāja pieteikšanās</h1>
+<p class="blavs">Tēmu labošana, MI ģenerēšana un spēļu vadīšana ir pieejama tikai vadītājam.</p>
+
+<form class="kartite" method="post" action="/vaditajs/ieiet">
+  <% if (!konfigureta) { %>
+    <div class="kludu-kopsavilkums" role="alert">
+      <strong>Pieteikšanās nav ieslēgta: serverim nav iestatīti vides mainīgie VADITAJA_PAROLE un SESIJAS_ATSLEGA.</strong>
+    </div>
+  <% } else if (kluda) { %>
+    <div class="kludu-kopsavilkums" role="alert"><strong><%= kluda %></strong></div>
+  <% } %>
+
+  <input type="hidden" name="atpakal" value="<%= atpakal %>">
+
+  <label for="parole">Parole</label>
+  <input id="parole" name="parole" type="password" autocomplete="current-password" required autofocus
+         <%- kluda ? 'aria-invalid="true"' : '' %>>
+
+  <div class="formas-pogas">
+    <button class="poga poga-galvena" type="submit" <%= konfigureta ? '' : 'disabled' %>>Ieiet</button>
+  </div>
+</form>
+
+<%- include('partials/kajene') %>

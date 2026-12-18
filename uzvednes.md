@@ -56,3 +56,11 @@ Katram posmam: galvenā uzvedne, ko MI izdarīja, un MI kļūdas (kas bija nepar
 - Pirmajā īstajā ģenerēšanā MI uzdeva jautājumu "Kurš koks ir Latvijas nacionālais koks?" ar atbildēm Liepa (atzīmēta kā pareizā), Bērzs, **Ozols**, Priede, bet Latvijai ir divi nacionālie koki (ozols un liepa), tātad pareizas ir divas atbildes. MI pats paskaidrojumā rakstīja, ka jautājums "ir jāpārskata", bet to tomēr iekļāva. Pamanīju, pārskatot melnrakstu. Izlabots: uzvednē pievienots noteikums pārbaudīt katru nepareizo atbildi un neiekļaut jautājumu, ja kāda no tām arī var būt pareiza. Tas arī parāda, kāpēc vadītājam melnraksts jāpārskata pirms saglabāšanas.
 - Otrs ģenerētais jautājums "Kurā upē atrodas Pērses ūdenskritums…" jautāja tagadnē par ūdenskritumu, kas applūdināts 1965. gadā. Uzvednē pievienots noteikums par vairs neesošām lietām.
 - Pirmais testa variants pats iztērēja visu stundas limitu (20 izsaukumi vienā testā), un pārējie testi krita ar "Sasniegts MI ģenerēšanas limits". Tas pierādīja, ka limits strādā; tests samazināts un pievienots atsevišķs limita tests.
+
+## 7. posms: Vadītāja pieteikšanās
+
+**Uzvedne:** "vispirms 7. posms, tad Render" (secība mainīta, lai publicētā lietotne jau no sākuma būtu aizsargāta un neviens svešs nevarētu tērēt Claude API limitu)
+
+**Rezultāts:** Pieteikšanās ar paroli no `VADITAJA_PAROLE`. Sesija ir parakstīta sīkdatne (HMAC ar `SESIJAS_ATSLEGA`, derīga 12 h), `httpOnly`, `SameSite=Strict`, Render vidē `Secure`. Visas `/vaditajs/...` lapas bez sesijas novirza uz pieteikšanos (GET) vai atgriež 401 (POST). Labošanas pogas un pareizās atbildes tēmas skatā redz tikai vadītājs. 5 nepareizas paroles → 15 min bloķēšana. Pēc pieteikšanās novirza tikai uz šīs vietnes lapām. Drošības galvenes (`X-Frame-Options: DENY` u.c.). 7 jauni testi (kopā 22).
+
+**Piezīme:** Pārbaudot ar curl, ārēja adrese `//laun.lv` novirzīja uz `/laun.lv`, nevis `/temas`. Pārbaude ar Node `fetch` parādīja, ka lietotne strādā pareizi: Windows Git Bash pirms curl palaišanas argumentu ar `//` pārveidoja par ceļu `/laun.lv`.

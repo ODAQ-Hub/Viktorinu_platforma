@@ -19,6 +19,14 @@ npm test                 # automātiskie testi
 
 Skat. `.env.example`. Noslēpumi glabājas tikai vides mainīgajos, nevis kodā.
 
+| Mainīgais | Nozīme |
+|---|---|
+| `DATABASE_URL` | Neon Postgres savienojums |
+| `DATABASE_URL_READONLY` | Savienojums tikai lasīšanai (MCP serverim) |
+| `ANTHROPIC_API_KEY` | Claude API atslēga MI ģenerēšanai |
+| `VADITAJA_PAROLE` | Vadītāja parole |
+| `SESIJAS_ATSLEGA` | Vismaz 32 nejaušas rakstzīmes sesijas parakstam: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
+
 ## Datubāze
 
 ```

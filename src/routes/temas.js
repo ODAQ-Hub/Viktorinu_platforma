@@ -73,6 +73,16 @@ temasRouter.get('/temas/:id', async (req, res, next) => {
     [id, grutiAtlase],
   );
 
+  // Atbildes (arī pareizo) sūtām uz pārlūku tikai vadītājam
+  if (req.irVaditajs && jautajumi.length > 0) {
+    const { rows: atbildes } = await pool.query(
+      `SELECT jautajums_id, teksts, ir_pareiza FROM atbildes
+        WHERE jautajums_id = ANY($1::int[]) ORDER BY jautajums_id, seciba`,
+      [jautajumi.map((j) => j.id)],
+    );
+    for (const j of jautajumi) j.atbildes = atbildes.filter((a) => a.jautajums_id === j.id);
+  }
+
   const { rows: [skaits] } = await pool.query(
     'SELECT count(*)::int AS kopa FROM jautajumi WHERE tema_id = $1',
     [id],

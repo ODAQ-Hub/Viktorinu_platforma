@@ -1,5 +1,5 @@
 // Vadītāja formas: tēmu un jautājumu pievienošana un labošana.
-// Piekļuves aizsardzība ar vadītāja sesiju tiks pievienota 7. posmā.
+// Visas šīs lapas aizsargā pieprasitVaditaju (server.js), kas pieprasa vadītāja sesiju.
 import { Router } from 'express';
 import { pool } from '../db/pool.js';
 import { ievietotJautajumu } from '../db/jautajumi.js';
