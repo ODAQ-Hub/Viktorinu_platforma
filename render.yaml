@@ -1,0 +1,26 @@
+# Render Blueprint: viens Web Service ar Express + (vēlāk) Socket.IO un /mcp.
+# Noslēpumu vērtības šeit NAV: `sync: false` nozīmē, ka Render tās prasa ievadīt paneļa formā.
+services:
+  - type: web
+    name: viktorinu-platforma
+    runtime: node
+    plan: free
+    region: frankfurt # tuvu Neon datubāzei (aws-eu-central-1)
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /veseliba
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: VADITAJA_PAROLE
+        sync: false
+      - key: SESIJAS_ATSLEGA
+        generateValue: true
