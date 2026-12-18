@@ -1,6 +1,6 @@
 <% if (Object.keys(kludas).length > 0) { %>
   <div class="kludu-kopsavilkums" role="alert">
-    <strong>Neizdevās saglabāt. Izlabo, lūdzu:</strong>
+    <strong><%= typeof kluduVirsraksts !== 'undefined' ? kluduVirsraksts : 'Neizdevās saglabāt. Izlabo, lūdzu:' %></strong>
     <ul>
       <% [...new Set(Object.values(kludas))].forEach((z) => { %>
         <li><%= z %></li>

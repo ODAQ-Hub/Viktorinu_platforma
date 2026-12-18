@@ -11,6 +11,9 @@
 <% if (jautajums && jautajums.avots === 'MI') { %>
   <p class="blavs">Šo jautājumu sākotnēji ģenerēja MI.</p>
 <% } %>
+<% if (!jautajums) { %>
+  <p><a class="poga poga-mi" href="/vaditajs/temas/<%= tema.id %>/mi">✨ Ģenerēt ar MI</a></p>
+<% } %>
 
 <form class="kartite" method="post"
       action="<%= jautajums ? `/vaditajs/jautajumi/${jautajums.id}` : `/vaditajs/temas/${tema.id}/jautajumi` %>" novalidate>

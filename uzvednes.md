@@ -45,3 +45,14 @@ Katram posmam: galvenā uzvedne, ko MI izdarīja, un MI kļūdas (kas bija nepar
 **MI kļūdas:**
 - Pirmajā versijā, ja forma saturēja vairākas kļūdas, lietotājs neredzēja atkārtotas atbildes un trūkstošu attēla adresi: zod 4 izlaiž `superRefine` pārbaudes, ja kāds lauks jau ir nederīgs. Pamanīju ekrānuzņēmumā (atbildes "Zelts" un "zelts" netika atzīmētas). Izlabots ar `{ when: () => true }` un tipu pārbaudēm pašā funkcijā; pievienots tests.
 - Tēmas nosaukuma unikalitāte bija reģistrjutīga: "Zinātne" un "zinātne" varēja būt divas tēmas. Pamanīju, kad tests ar "Zinātne" negaidīti izveidoja jaunu tēmu (curl garumzīmi pārvērta par "a"). Pievienots unikāls indekss uz `lower(nosaukums)`.
+
+## 5. posms: MI ģenerēšana
+
+**Uzvedne:** "jā, turpinām" (5. posms pēc CLAUDE.md sadaļas "MI ģenerēšana")
+
+**Rezultāts:** Poga "Ģenerēt ar MI" tēmas skatā un jauna jautājuma formā. Serveris izsauc Claude API (`claude-opus-5-5`, `effort: "low"`, strukturēta izvade ar JSON shēmu), pārbauda `stop_reason`, nolasa JSON un vēlreiz pārbauda ar zod. Vadītājs redz melnrakstu ar MI paskaidrojumiem, var labot katru jautājumu un saglabā tikai atzīmētos (`avots = 'MI'`). Limits 20 izsaukumi stundā. Pareizās atbildes vietu sajauc serveris. 6 testi ar viltotu klientu (bez maksas). Īsts izsaukums: 3 jautājumi 8 sekundēs.
+
+**MI kļūdas:**
+- Pirmajā īstajā ģenerēšanā MI uzdeva jautājumu "Kurš koks ir Latvijas nacionālais koks?" ar atbildēm Liepa (atzīmēta kā pareizā), Bērzs, **Ozols**, Priede, bet Latvijai ir divi nacionālie koki (ozols un liepa), tātad pareizas ir divas atbildes. MI pats paskaidrojumā rakstīja, ka jautājums "ir jāpārskata", bet to tomēr iekļāva. Pamanīju, pārskatot melnrakstu. Izlabots: uzvednē pievienots noteikums pārbaudīt katru nepareizo atbildi un neiekļaut jautājumu, ja kāda no tām arī var būt pareiza. Tas arī parāda, kāpēc vadītājam melnraksts jāpārskata pirms saglabāšanas.
+- Otrs ģenerētais jautājums "Kurā upē atrodas Pērses ūdenskritums…" jautāja tagadnē par ūdenskritumu, kas applūdināts 1965. gadā. Uzvednē pievienots noteikums par vairs neesošām lietām.
+- Pirmais testa variants pats iztērēja visu stundas limitu (20 izsaukumi vienā testā), un pārējie testi krita ar "Sasniegts MI ģenerēšanas limits". Tas pierādīja, ka limits strādā; tests samazināts un pievienots atsevišķs limita tests.

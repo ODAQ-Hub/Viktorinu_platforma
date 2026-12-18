@@ -2,6 +2,7 @@
 // Piekļuves aizsardzība ar vadītāja sesiju tiks pievienota 7. posmā.
 import { Router } from 'express';
 import { pool } from '../db/pool.js';
+import { ievietotJautajumu } from '../db/jautajumi.js';
 import {
   JAUTAJUMA_VEIDI,
   jautajumsNoFormas,
@@ -127,17 +128,7 @@ vaditajsRouter.post('/vaditajs/temas/:id/jautajumi', async (req, res, next) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows: [jauns] } = await client.query(
-      `INSERT INTO jautajumi (tema_id, teksts, veids, attela_url, gruti, avots)
-       VALUES ($1, $2, $3, $4, $5, 'manuali') RETURNING id`,
-      [tema.id, j.teksts, j.veids, j.attela_url, j.gruti],
-    );
-    for (let i = 0; i < 4; i++) {
-      await client.query(
-        'INSERT INTO atbildes (jautajums_id, seciba, teksts, ir_pareiza) VALUES ($1, $2, $3, $4)',
-        [jauns.id, i + 1, j.atbildes[i], i === j.pareizas_indekss],
-      );
-    }
+    await ievietotJautajumu(client, tema.id, j, 'manuali');
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK');

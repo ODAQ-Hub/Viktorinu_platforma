@@ -87,17 +87,37 @@ function irDrosaAttelaAdrese(adrese) {
 
 // Formas laukus (atbilde1..atbilde4, pareiza=0..3) pārveido shēmas formā.
 // Ja pareizā atbilde nav atzīmēta vai ir vairākas, rezultāts būs nederīgs.
-export function jautajumsNoFormas(body) {
-  const pareiza = body.pareiza;
+// `prefikss` ļauj vienā formā sūtīt vairākus jautājumus (piem., j0_teksts, j1_teksts).
+export function jautajumsNoFormas(body, prefikss = '') {
+  const l = (nosaukums) => body[prefikss + nosaukums];
+  const pareiza = l('pareiza');
   return {
-    teksts: body.teksts,
-    veids: body.veids,
-    attela_url: body.attela_url,
-    gruti: body.gruti,
-    atbildes: [body.atbilde1, body.atbilde2, body.atbilde3, body.atbilde4],
+    teksts: l('teksts'),
+    veids: l('veids'),
+    attela_url: l('attela_url'),
+    gruti: l('gruti'),
+    atbildes: [l('atbilde1'), l('atbilde2'), l('atbilde3'), l('atbilde4')],
     pareizas_indekss: typeof pareiza === 'string' && /^[0-3]$/.test(pareiza) ? Number(pareiza) : undefined,
   };
 }
+
+export const miPieprasijumsShema = z.object({
+  skaits: z.coerce
+    .number({ message: 'Izvēlies jautājumu skaitu.' })
+    .int({ message: 'Jautājumu skaitam jābūt no 1 līdz 10.' })
+    .min(1, { message: 'Jautājumu skaitam jābūt no 1 līdz 10.' })
+    .max(10, { message: 'Jautājumu skaitam jābūt no 1 līdz 10.' }),
+  gruti: z.coerce
+    .number({ message: 'Izvēlies grūtību.' })
+    .int({ message: 'Grūtībai jābūt 1, 2 vai 3.' })
+    .min(1, { message: 'Grūtībai jābūt 1, 2 vai 3.' })
+    .max(3, { message: 'Grūtībai jābūt 1, 2 vai 3.' }),
+  noradijumi: z
+    .string()
+    .trim()
+    .max(300, { message: 'Norādes nedrīkst būt garākas par 300 rakstzīmēm.' })
+    .default(''),
+});
 
 // zod kļūdas → { lauks: 'pirmais paziņojums' }, piem. { teksts: '...', 'atbildes.2': '...' }
 export function kludasPecLauka(zodKluda) {

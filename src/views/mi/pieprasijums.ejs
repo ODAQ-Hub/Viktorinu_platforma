@@ -1,0 +1,45 @@
+<%- include('../partials/galva') %>
+
+<p><a href="/temas/<%= tema.id %>">← <%= tema.nosaukums %></a></p>
+
+<h1>Ģenerēt jautājumus ar MI</h1>
+<p class="blavs">
+  MI sagatavos melnrakstus tēmai „<%= tema.nosaukums %>”. Tu tos pārskatīsi un labosi, un tikai tad tie tiks saglabāti.
+  Šajā stundā vēl atlikuši <strong><%= atlikusi %></strong> no <%= limits %> ģenerēšanas reizēm.
+</p>
+
+<form class="kartite" method="post" action="/vaditajs/temas/<%= tema.id %>/mi" data-gaidit="MI gatavo jautājumus… tas var aizņemt līdz minūtei.">
+  <% if (kluda) { %>
+    <div class="kludu-kopsavilkums" role="alert"><strong><%= kluda %></strong></div>
+  <% } %>
+  <%- include('../partials/kludu-kopsavilkums', { kludas, kluduVirsraksts: 'Pārbaudi ievadīto:' }) %>
+
+  <label for="skaits">Cik jautājumus sagatavot</label>
+  <select id="skaits" name="skaits">
+    <% for (let n = 1; n <= maxJautajumu; n++) { %>
+      <option value="<%= n %>" <%= String(vertibas.skaits) === String(n) ? 'selected' : '' %>><%= n %></option>
+    <% } %>
+  </select>
+  <% if (kludas.skaits) { %><p class="lauka-kluda"><%= kludas.skaits %></p><% } %>
+
+  <label for="gruti">Grūtība</label>
+  <select id="gruti" name="gruti">
+    <% [[1, 'Viegli'], [2, 'Vidēji'], [3, 'Grūti']].forEach(([g, n]) => { %>
+      <option value="<%= g %>" <%= String(vertibas.gruti) === String(g) ? 'selected' : '' %>><%= n %></option>
+    <% }) %>
+  </select>
+  <% if (kludas.gruti) { %><p class="lauka-kluda"><%= kludas.gruti %></p><% } %>
+
+  <label for="noradijumi">Papildu norādes <span class="blavs">(nav obligātas)</span></label>
+  <textarea id="noradijumi" name="noradijumi" rows="2" maxlength="300"
+            placeholder="piem., par Latvijas upēm un ezeriem"><%= vertibas.noradijumi ?? '' %></textarea>
+  <% if (kludas.noradijumi) { %><p class="lauka-kluda"><%= kludas.noradijumi %></p><% } %>
+
+  <div class="formas-pogas">
+    <button class="poga poga-galvena" type="submit" <%= atlikusi === 0 ? 'disabled' : '' %>>Ģenerēt ar MI</button>
+  </div>
+  <p class="gaidisanas-teksts blavs" aria-live="polite"></p>
+</form>
+
+<script src="/js/gaidit.js" defer></script>
+<%- include('../partials/kajene') %>

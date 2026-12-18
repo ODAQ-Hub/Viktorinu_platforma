@@ -5,6 +5,7 @@ import express from 'express';
 import { pool } from './db/pool.js';
 import { temasRouter } from './routes/temas.js';
 import { vaditajsRouter } from './routes/vaditajs.js';
+import { miRouter } from './routes/mi.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORTS = Number(process.env.PORT) || 3000;
@@ -25,6 +26,7 @@ app.get('/', (req, res) => {
 
 app.use(temasRouter);
 app.use(vaditajsRouter);
+app.use(miRouter);
 
 // Render veselības pārbaude: serveris un datubāze
 app.get('/veseliba', async (req, res) => {

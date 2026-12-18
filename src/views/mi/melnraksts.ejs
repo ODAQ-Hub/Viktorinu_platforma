@@ -1,0 +1,75 @@
+<% const grutiNosaukumi = { 1: 'Viegls', 2: 'Vidējs', 3: 'Grūts' }; %>
+<%- include('../partials/galva') %>
+
+<p><a href="/vaditajs/temas/<%= tema.id %>/mi">← Ģenerēt vēlreiz</a></p>
+
+<h1>MI melnraksts</h1>
+<p class="blavs">
+  Tēma: <strong><%= tema.nosaukums %></strong>. Pārbaudi katru jautājumu un pareizo atbildi: MI var kļūdīties faktos.
+  Vari labot tekstu, mainīt pareizo atbildi vai noņemt atzīmi „Saglabāt”.
+</p>
+<% if (izmesti > 0) { %>
+  <p class="birka birka-bridinajums"><%= izmesti %> MI jautājumi neatbilda prasībām un netiek rādīti.</p>
+<% } %>
+
+<form method="post" action="/vaditajs/temas/<%= tema.id %>/mi/saglabat" novalidate>
+  <% if (kopkluda) { %>
+    <div class="kludu-kopsavilkums" role="alert"><strong><%= kopkluda %></strong></div>
+  <% } %>
+  <input type="hidden" name="skaits" value="<%= jautajumi.length %>">
+
+  <% jautajumi.forEach((v, i) => { const k = kludas[i] || {}; const p = `j${i}_`; %>
+    <fieldset class="kartite melnraksts <%= v.saglabat ? '' : 'izlaists' %>">
+      <legend class="melnraksts-virsraksts"><%= i + 1 %>. jautājums</legend>
+
+      <label class="izvele">
+        <input type="checkbox" name="<%= p %>saglabat" value="1" <%= v.saglabat ? 'checked' : '' %>>
+        Saglabāt šo jautājumu
+      </label>
+
+      <% if (Object.keys(k).length) { %>
+        <div class="kludu-kopsavilkums" role="alert">
+          <ul><% [...new Set(Object.values(k))].forEach((z) => { %><li><%= z %></li><% }) %></ul>
+        </div>
+      <% } %>
+
+      <label for="<%= p %>teksts">Jautājums</label>
+      <textarea id="<%= p %>teksts" name="<%= p %>teksts" rows="2" maxlength="500" <%- k.teksts ? 'aria-invalid="true"' : '' %>><%= v.teksts ?? '' %></textarea>
+
+      <div class="atbilzu-grupa">
+        <p class="maza-etikete">Atzīmē pareizo atbildi</p>
+        <% for (let a = 0; a < 4; a++) { %>
+          <div class="atbilde-rinda">
+            <label class="pareiza-izvele" title="Pareizā atbilde">
+              <input type="radio" name="<%= p %>pareiza" value="<%= a %>" <%= v.pareiza === String(a) ? 'checked' : '' %>
+                     aria-label="<%= i + 1 %>. jautājuma <%= a + 1 %>. atbilde ir pareizā">
+            </label>
+            <div class="atbilde-lauks">
+              <input type="text" name="<%= p %>atbilde<%= a + 1 %>" maxlength="200" aria-label="<%= a + 1 %>. atbilde"
+                     value="<%= v[`atbilde${a + 1}`] ?? '' %>" <%- k[`atbildes.${a}`] ? 'aria-invalid="true"' : '' %>>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <label for="<%= p %>gruti">Grūtība</label>
+      <select id="<%= p %>gruti" name="<%= p %>gruti">
+        <% [1, 2, 3].forEach((g) => { %>
+          <option value="<%= g %>" <%= String(v.gruti) === String(g) ? 'selected' : '' %>><%= grutiNosaukumi[g] %></option>
+        <% }) %>
+      </select>
+
+      <% if (v.paskaidrojums) { %>
+        <p class="paskaidrojums"><strong>MI paskaidrojums:</strong> <%= v.paskaidrojums %></p>
+      <% } %>
+      <input type="hidden" name="<%= p %>paskaidrojums" value="<%= v.paskaidrojums ?? '' %>">
+    </fieldset>
+  <% }) %>
+
+  <div class="formas-pogas">
+    <button class="poga poga-galvena" type="submit">Saglabāt atzīmētos</button>
+    <a class="poga" href="/temas/<%= tema.id %>">Atcelt</a>
+  </div>
+</form>
+
+<%- include('../partials/kajene') %>

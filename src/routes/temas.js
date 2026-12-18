@@ -85,6 +85,7 @@ temasRouter.get('/temas/:id', async (req, res, next) => {
     kopa: skaits.kopa,
     grutiAtlase,
     minSpelei: MIN_SPELEI,
-    saglabats: ['tema', 'jautajums'].includes(req.query.saglabats) ? req.query.saglabats : null,
+    saglabats: ['tema', 'jautajums', 'mi'].includes(req.query.saglabats) ? req.query.saglabats : null,
+    saglabatoSkaits: Math.min(Math.max(Number.parseInt(req.query.skaits, 10) || 0, 0), 10),
   });
 });

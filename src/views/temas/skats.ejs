@@ -6,7 +6,11 @@
 <p><a href="/temas">← Visas tēmas</a></p>
 
 <% if (saglabats) { %>
-  <p class="pazinojums-ok" role="status"><%= saglabats === 'tema' ? 'Tēma saglabāta.' : 'Jautājums saglabāts.' %></p>
+  <p class="pazinojums-ok" role="status">
+    <%= saglabats === 'tema' ? 'Tēma saglabāta.'
+      : saglabats === 'mi' ? `Saglabāti MI jautājumi: ${saglabatoSkaits}.`
+      : 'Jautājums saglabāts.' %>
+  </p>
 <% } %>
 
 <section class="kartite">
@@ -20,6 +24,7 @@
   <p class="blavs">Atbildes šeit netiek rādītas, lai spēles dalībnieki tās neredzētu iepriekš.</p>
   <div class="formas-pogas">
     <a class="poga poga-galvena" href="/vaditajs/temas/<%= tema.id %>/jautajumi/jauns">+ Pievienot jautājumu</a>
+    <a class="poga poga-mi" href="/vaditajs/temas/<%= tema.id %>/mi">✨ Ģenerēt ar MI</a>
     <a class="poga" href="/vaditajs/temas/<%= tema.id %>/labot">Labot tēmu</a>
   </div>
 </section>
