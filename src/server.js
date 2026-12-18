@@ -2,6 +2,7 @@ import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { pool } from './db/pool.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORTS = Number(process.env.PORT) || 3000;
@@ -20,9 +21,15 @@ app.get('/', (req, res) => {
   res.render('sakums', { virsraksts: 'Viktorīnu platforma' });
 });
 
-// Render veselības pārbaude
-app.get('/veseliba', (req, res) => {
-  res.json({ statuss: 'ok' });
+// Render veselības pārbaude: serveris un datubāze
+app.get('/veseliba', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ statuss: 'ok', datubaze: 'ok' });
+  } catch (err) {
+    console.error('Veselības pārbaude: datubāze nav pieejama:', err.message);
+    res.status(503).json({ statuss: 'kluda', datubaze: 'nav pieejama' });
+  }
 });
 
 app.use((req, res) => {

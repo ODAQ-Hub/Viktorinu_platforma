@@ -17,3 +17,13 @@ Katram posmam: galvenā uzvedne, ko MI izdarīja, un MI kļūdas (kas bija nepar
 **Rezultāts:** `package.json` ar `npm start` un `npm run dev`, Express serveris ar EJS sākumlapu, kļūdu lapu un `/veseliba` pārbaudi, mobile-first CSS, `.env.example` ar tukšām vērtībām, README.
 
 **Piezīme:** Repozitorijā jau bija iesniegts LibreOffice bloķēšanas fails `.~lock.Tabulas.docx#`. Pamanīju ar `git ls-files`, izņēmu no repozitorija un pievienoju `.gitignore`.
+
+## 2. posms: Datubāze un sākumdati
+
+**Uzvedne:** "izpildi 1. un 2. posmu" (pēc CLAUDE.md datu modeļa tabulas)
+
+**Rezultāts:** `schema.sql` ar 10 tabulām un ierobežojumiem (CHECK, UNIQUE, CASCADE/RESTRICT, daļējs unikālais indekss "tikai 1 pareiza atbilde"), `migrate.js`, `pool.js`, `seed.sql` ar 4 tēmām × 12 jautājumiem un nospēlētu demo spēli (6 dalībnieki, 54 atbildes ar punktiem pēc formulas). Pārbaudīts ar SQL: 48 jautājumi, 192 atbildes, nevienam jautājumam nav ≠4 atbilžu vai ≠1 pareizās; datubāze noraida 5. atbildi, 2. pareizo atbildi un aizņemtu vārdu (arī ar citiem burtu lielumiem).
+
+**MI kļūdas:**
+- `pg` brīdināja, ka Neon adreses `sslmode=require` nākamajā versijā kļūs vājāks. Pamanīju migrācijas izvadē, `pool.js` tagad skaidri lieto `verify-full`.
+- Pārbaudot serveri, MI mēģināja apturēt **visus** `node.exe` procesus datorā. Claude Code drošības pārbaude to aizliedza; izlabots: aptur tikai to procesu, kas klausās testa portā.

@@ -17,3 +17,12 @@ npm run dev              # http://localhost:3000
 ## Vides mainīgie
 
 Skat. `.env.example`. Noslēpumi glabājas tikai vides mainīgajos, nevis kodā.
+
+## Datubāze
+
+```
+npm run db:migrate   # izveido tabulas (src/db/schema.sql), drīkst palaist atkārtoti
+npm run db:seed      # IZDZĒŠ visus datus un ieraksta sākumdatus (src/db/seed.sql)
+```
+
+Sākumdati: 4 tēmas × 12 jautājumi ar 4 atbildēm un viena nospēlēta demo spēle (kods 482913, 6 izdomāti dalībnieki).
