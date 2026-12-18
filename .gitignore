@@ -1,0 +1,12 @@
+# Pagaidu faili
+*.tmp
+*.log
+
+# Python
+__pycache__/
+.venv/
+
+# VS Code
+.vscode/
+
+.env
