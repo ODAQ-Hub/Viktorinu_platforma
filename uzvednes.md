@@ -27,3 +27,11 @@ Katram posmam: galvenā uzvedne, ko MI izdarīja, un MI kļūdas (kas bija nepar
 **MI kļūdas:**
 - `pg` brīdināja, ka Neon adreses `sslmode=require` nākamajā versijā kļūs vājāks. Pamanīju migrācijas izvadē, `pool.js` tagad skaidri lieto `verify-full`.
 - Pārbaudot serveri, MI mēģināja apturēt **visus** `node.exe` procesus datorā. Claude Code drošības pārbaude to aizliedza; izlabots: aptur tikai to procesu, kas klausās testa portā.
+
+## 3. posms: Tēmu saraksts un vienas tēmas skats
+
+**Uzvedne:** "turpinam" (3. posms pēc CLAUDE.md plāna: tēmu bibliotēka ar meklēšanu un atlasi, vienas tēmas skats)
+
+**Rezultāts:** `/temas` ar meklēšanu tēmas nosaukumā, aprakstā un jautājumu tekstos, kārtošanu (4 veidi) un atlasi "tikai spēlei gatavās"; `/temas/:id` ar jautājumiem un atlasi pēc grūtības. Publiskajā skatā atbildes netiek rādītas, lai dalībnieki tās neuzzinātu pirms spēles. Nederīgi parametri (`kartot=DROP`, `/temas/abc`, `?gruti=9`) neizraisa kļūdu, meklēšanā `%` un `_` tiek uztverti burtiski, `<script>` tiek attēlots kā teksts.
+
+**MI kļūdas:** Testējot ar curl, meklēšana vārdam "planēta" atgrieza 0 tēmu. MI sākumā to neuzskatīja par kļūdu un turpināja; pamanīju, salīdzinot ar gaidīto rezultātu. Cēlonis bija tests, nevis lietotne: curl adresē sūtīja garumzīmes nekodētas. Ar `plan%C4%93ta` un pārlūkā meklēšana strādā.

@@ -1,0 +1,55 @@
+<%- include('../partials/galva') %>
+
+<h1>Tēmu bibliotēka</h1>
+
+<form class="kartite atlase" method="get" action="/temas" role="search">
+  <label for="q">Meklēt tēmu vai jautājumu</label>
+  <input id="q" name="q" type="search" value="<%= meklet %>" maxlength="100" placeholder="piem., Latvija, planēta">
+
+  <label for="kartot">Kārtot</label>
+  <select id="kartot" name="kartot">
+    <option value="nosaukums" <%= kartot === 'nosaukums' ? 'selected' : '' %>>Pēc nosaukuma</option>
+    <option value="jaunakas" <%= kartot === 'jaunakas' ? 'selected' : '' %>>Jaunākās vispirms</option>
+    <option value="jautajumi" <%= kartot === 'jautajumi' ? 'selected' : '' %>>Visvairāk jautājumu</option>
+    <option value="populararas" <%= kartot === 'populararas' ? 'selected' : '' %>>Visvairāk spēlētās</option>
+  </select>
+
+  <label class="izvele">
+    <input type="checkbox" name="gatavas" value="1" <%= gatavas ? 'checked' : '' %>>
+    Tikai spēlei gatavās (vismaz <%= minSpelei %> jautājumi)
+  </label>
+
+  <button class="poga poga-galvena" type="submit">Atlasīt</button>
+  <% if (meklet || gatavas || kartot !== 'nosaukums') { %>
+    <a class="saite-notirit" href="/temas">Notīrīt atlasi</a>
+  <% } %>
+</form>
+
+<p class="blavs" aria-live="polite">
+  Atrastas tēmas: <strong><%= temas.length %></strong><% if (meklet) { %> pēc vārda „<%= meklet %>”<% } %>
+</p>
+
+<% if (temas.length === 0) { %>
+  <section class="kartite">
+    <p>Neviena tēma neatbilst atlasei. Mēģini citu vārdu vai notīri atlasi.</p>
+  </section>
+<% } %>
+
+<ul class="temu-saraksts">
+  <% temas.forEach((t) => { %>
+    <li>
+      <a class="kartite tema-kartite" href="/temas/<%= t.id %>">
+        <h2><%= t.nosaukums %></h2>
+        <% if (t.apraksts) { %><p><%= t.apraksts %></p><% } %>
+        <p class="birkas">
+          <span class="birka">Jautājumi: <%= t.jautajumu_skaits %></span>
+          <span class="birka">Spēlēta: <%= t.speleta %>×</span>
+          <% if (t.mi_skaits > 0) { %><span class="birka">MI: <%= t.mi_skaits %></span><% } %>
+          <% if (t.jautajumu_skaits < minSpelei) { %><span class="birka birka-bridinajums">Par maz spēlei</span><% } %>
+        </p>
+      </a>
+    </li>
+  <% }) %>
+</ul>
+
+<%- include('../partials/kajene') %>

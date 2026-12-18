@@ -1,0 +1,47 @@
+<%
+  const grutiNosaukums = { 1: 'Viegls', 2: 'Vidējs', 3: 'Grūts' };
+%>
+<%- include('../partials/galva') %>
+
+<p><a href="/temas">← Visas tēmas</a></p>
+
+<section class="kartite">
+  <h1><%= tema.nosaukums %></h1>
+  <% if (tema.apraksts) { %><p><%= tema.apraksts %></p><% } %>
+  <p class="birkas">
+    <span class="birka">Jautājumi: <%= kopa %></span>
+    <span class="birka">Spēlēta: <%= tema.speleta %>×</span>
+    <% if (kopa < minSpelei) { %><span class="birka birka-bridinajums">Spēlei vajag vismaz <%= minSpelei %> jautājumus</span><% } %>
+  </p>
+  <p class="blavs">Atbildes šeit netiek rādītas, lai spēles dalībnieki tās neredzētu iepriekš.</p>
+</section>
+
+<nav class="filtri" aria-label="Atlase pēc grūtības">
+  <a class="filtrs <%= grutiAtlase === null ? 'aktivs' : '' %>" href="/temas/<%= tema.id %>">Visi</a>
+  <% [1, 2, 3].forEach((g) => { %>
+    <a class="filtrs <%= grutiAtlase === g ? 'aktivs' : '' %>" href="/temas/<%= tema.id %>?gruti=<%= g %>"><%= grutiNosaukums[g] %></a>
+  <% }) %>
+</nav>
+
+<% if (jautajumi.length === 0) { %>
+  <section class="kartite">
+    <p><%= kopa === 0 ? 'Šai tēmai vēl nav neviena jautājuma.' : 'Nav jautājumu ar izvēlēto grūtību.' %></p>
+  </section>
+<% } else { %>
+  <ol class="jautajumu-saraksts">
+    <% jautajumi.forEach((j) => { %>
+      <li class="kartite">
+        <p class="jautajums-teksts"><%= j.teksts %></p>
+        <% if (j.attela_url) { %>
+          <img class="jautajums-attels" src="<%= j.attela_url %>" alt="Jautājuma attēls" loading="lazy">
+        <% } %>
+        <p class="birkas">
+          <span class="birka birka-gruti-<%= j.gruti %>"><%= grutiNosaukums[j.gruti] %></span>
+          <span class="birka"><%= j.avots === 'MI' ? 'MI ģenerēts' : 'Manuāli' %></span>
+        </p>
+      </li>
+    <% }) %>
+  </ol>
+<% } %>
+
+<%- include('../partials/kajene') %>

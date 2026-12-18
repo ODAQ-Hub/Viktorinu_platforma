@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { pool } from './db/pool.js';
+import { temasRouter } from './routes/temas.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORTS = Number(process.env.PORT) || 3000;
@@ -20,6 +21,8 @@ app.use(express.json());
 app.get('/', (req, res) => {
   res.render('sakums', { virsraksts: 'Viktorīnu platforma' });
 });
+
+app.use(temasRouter);
 
 // Render veselības pārbaude: serveris un datubāze
 app.get('/veseliba', async (req, res) => {
