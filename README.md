@@ -4,6 +4,8 @@ Tīmekļa lietotne, kurā vadītājs ar MI palīdzību sagatavo viktorīnas tēm
 
 Publicētā lapa: https://viktorinu-platforma.onrender.com
 
+Dokumentācija: [tehniskais apraksts](docs/TEHNISKAIS_APRAKSTS.md) · [lietotāja pamācība](docs/LIETOTAJA_PAMACIBA.md) · [uzvedņu žurnāls](uzvednes.md)
+
 ## Tehnoloģijas
 
 Node.js 20+, Express, EJS, Socket.IO, Neon Postgres (`pg`), zod, Claude API (`@anthropic-ai/sdk`), MCP (`@modelcontextprotocol/sdk`). Publicēts Render.
@@ -28,7 +30,7 @@ BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-kartas.mj
 BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-mcp.mjs      # MCP rīki (vajag DATABASE_URL_READONLY)
 ```
 
-`scripts/ekrans-*.mjs` uzņem ekrānuzņēmumus ar headless Edge/Chrome (`EDGE=<ceļš uz pārlūku> MAPE=<mape>`).
+`scripts/ekrans-*.mjs` uzņem ekrānuzņēmumus ar headless Edge/Chrome (`EDGE=<ceļš uz pārlūku> MAPE=<mape>`). Dokumentācijas attēlus `docs/ekranuznemumi/1.png…5.png` veido `scripts/ekrans-dokumentacija.mjs` (`MAPE=docs/ekranuznemumi`).
 
 ## Vides mainīgie
 
