@@ -105,6 +105,8 @@ Serveris noraida un parāda latvisku paziņojumu:
 - Reakcijas laiks = servera saņemšanas laiks − jautājuma izsūtīšanas laiks (ms).
 - Pēc kārtas: statistika. Vadītājs var sākt nākamo kārtu, tad balso par atlikušajām tēmām. Maksimums 4 kārtas.
 - Ja savienojums pazūd, dalībnieks ar to pašu vārdu atgriežas spēlē (localStorage + Socket.IO atjaunošanās).
+- Pēc spēles beigām dalībnieka gala statistikā ir pogas "Pievienoties jaunai spēlei" (vārds saglabāts, kods tukšs) un "Iziet" ("Paldies par spēli!", lauki tukši). Abas dzēš spēli tikai pārlūkā (localStorage) un pārslēdz Socket.IO savienojumu; datubāzē nekas netiek dzēsts.
+- Ja saglabātā spēle serverī jau ir beigusies (piem., pēc lapas pārlādēšanas), serveris dalībnieku atpakaļ nelaiž; pārlūks spēli aizmirst un rāda koda ievadi ar saiti uz iepriekšējās spēles rezultātiem (`/speles/:id`).
 
 ## Punkti un statistika
 

@@ -41,9 +41,15 @@ Pēc kārtas redzi reitingu un nominācijas:
 
 Ja vadītājs sāk nākamo kārtu, tu atgriezies uzgaidāmajā telpā un balso par atlikušajām tēmām. Spēlē var būt līdz 4 kārtām; beigās redzams arī kopējais reitings.
 
+Kad spēle beigusies, zem rezultātiem ir divas pogas:
+- **Pievienoties jaunai spēlei**: atveras koda ievade, tavs vārds jau ierakstīts (to var mainīt);
+- **Iziet**: "Paldies par spēli!" un tukša koda ievade.
+
+Tavi rezultāti paliek saglabāti, tos var apskatīt rezultātu lapā.
+
 ### Ja pazūd savienojums
 
-Neaizver lapu. Kad internets atgriežas, lapa pati atjaunojas un tu turpini spēlēt ar to pašu vārdu. Ja lapu aizvēri, atver to pašu saiti tajā pašā pārlūkā: spēle tevi atcerēsies.
+Neaizver lapu. Kad internets atgriežas, lapa pati atjaunojas un tu turpini spēlēt ar to pašu vārdu. Ja lapu aizvēri, atver to pašu saiti tajā pašā pārlūkā: spēle tevi atcerēsies. Ja spēle tikmēr jau beigusies, redzēsi koda ievadi un saiti uz tās rezultātiem.
 
 ---
 

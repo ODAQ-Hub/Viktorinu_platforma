@@ -126,6 +126,7 @@ gaida ──"Sākt"──► kārta notiek ──(10–12 jautājumi)──► k
 3. Serveris izvēlas nejaušus tēmas jautājumus un sajauc atbilžu secību. **Pulkstenis ir tikai serverī**: jautājums tiek izsūtīts visiem, izsūtīšanas laiks tiek ierakstīts datubāzē, pēc T + 300 ms (tīkla aizture) serveris izsūta pareizo atbildi, 3 s to rāda un sūta nākamo jautājumu.
 4. Reakcijas laiks = servera saņemšanas laiks − izsūtīšanas laiks. Pārlūka pulkstenim nav nozīmes, tāpēc to nevar "pievilt".
 5. Ja savienojums pazūd, pārlūks atceras vārdu (`localStorage`) un Socket.IO pievienojas no jauna; serveris nosūta pašreizējo jautājumu vai statistiku.
+   Ja saglabātā spēle jau beigusies, serveris atbild `beigusies` un dalībnieku istabā nepievieno: pārlūks spēli aizmirst un rāda koda ievadi ar saiti uz rezultātiem. Gala statistikā ir pogas "Pievienoties jaunai spēlei" un "Iziet", kas dzēš spēli tikai pārlūkā (datubāzē rezultāti paliek statistikai un MCP).
 6. Ja serveris pārstartējas kārtas vidū, vadītājs nospiež "Sākt" un kārta turpinās no nākamā neparādītā jautājuma.
 
 ## 8. Punkti un statistika

@@ -5,6 +5,10 @@
 
   <!-- 1. Pievienošanās -->
   <section class="kartite" data-skats="pievienoties">
+    <p class="pazinojums-ok" data-paldies hidden>Paldies par spēli!</p>
+    <p class="pazinojums-ok" data-ieprieksejais hidden>
+      Iepriekšējā spēle ir beigusies. <a data-ieprieksejais-saite href="/">Skatīt tās rezultātus</a>
+    </p>
     <h1>Pievienoties spēlei</h1>
     <form data-forma novalidate>
       <div class="kludu-kopsavilkums" role="alert" data-kluda hidden></div>
@@ -82,6 +86,11 @@
       <ul class="nominacijas" data-s-nominacijas></ul>
       <ol class="reitings" data-s-reitings></ol>
       <p class="blavs" data-s-gaidi>Gaidi vadītāju: nākamajā kārtā balsosim par atlikušajām tēmām.</p>
+    </div>
+    <!-- Tikai pēc spēles beigām: aizmirst šo spēli pārlūkā (datubāzē nekas netiek dzēsts) -->
+    <div class="kartite beigu-pogas" data-beigu-pogas hidden>
+      <button class="poga poga-galvena poga-liela" type="button" data-jauna-spele>Pievienoties jaunai spēlei</button>
+      <button class="poga poga-liela" type="button" data-iziet>Iziet</button>
     </div>
   </section>
 </div>

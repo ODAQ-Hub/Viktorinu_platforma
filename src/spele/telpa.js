@@ -129,8 +129,13 @@ export async function atrastDalibnieku(dalibnieksId) {
     [dalibnieksId],
   );
   if (!d) throw new SpelesKluda('Tavs dalībnieka ieraksts vairs nav atrodams. Pievienojies vēlreiz.');
-  // Arī beigušās spēles dalībnieks var atgriezties: viņš redzēs gala rezultātus
-  return { speleId: d.spele_id, kods: d.kods, dalibnieks: { id: d.id, vards: d.vards } };
+  // Beigušās spēles dalībnieku atpakaļ nelaiž (socket.js): pārlūks spēli aizmirst un rāda koda ievadi
+  return {
+    speleId: d.spele_id,
+    kods: d.kods,
+    beigusies: d.statuss === 'beigusies',
+    dalibnieks: { id: d.id, vards: d.vards },
+  };
 }
 
 // Kārtas numurs, par kuru tagad balso: nospēlēto kāršu skaits + 1

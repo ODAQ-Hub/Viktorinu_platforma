@@ -842,3 +842,13 @@ h3 {
 .rezultatu-tabula td:nth-child(2) {
   white-space: normal;
 }
+
+/* Dalībnieka pogas pēc spēles beigām: lielas, viena zem otras arī datorā */
+.beigu-pogas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.beigu-pogas .poga {
+  width: 100%;
+}

@@ -61,12 +61,42 @@
   const socket = io({ reconnectionDelayMax: 5000 });
 
   function atgriezties() {
+    const vards = identitate.vards;
     socket.emit('pievienoties', { dalibnieksId: identitate.dalibnieksId, zetons: identitate.zetons }, (atb) => {
       if (atb?.ok) return pievienojies(atb);
+      // Saglabātā spēle beigusies: aizmirstam to un piedāvājam saiti uz tās rezultātiem
+      if (atb?.beigusies) return aizmirstSpeli({ vards, ieprieksejaSpele: atb.speleId });
       saglabatIdentitati(null);
       radit('pievienoties');
       raditKludu(kludasLauks, atb?.kluda || 'Neizdevās atgriezties spēlē.');
     });
+  }
+
+  // Aizmirst spēli TIKAI šajā pārlūkā (datubāzē nekas netiek dzēsts) un atver koda ievadi.
+  //   vards: ko ielikt vārda laukā; paldies: rādīt "Paldies par spēli!";
+  //   ieprieksejaSpele: spēles id saitei uz tās rezultātiem.
+  let apzinatiAtvienots = false;
+  function aizmirstSpeli({ vards = '', paldies = false, ieprieksejaSpele = null } = {}) {
+    saglabatIdentitati(null);
+    manaBalss = null;
+    pedejaisStavoklis = null;
+    jautajums = null;
+    // Jauns savienojums: serveris izņem dalībnieku no vecās spēles istabas
+    if (socket.connected) {
+      apzinatiAtvienots = true;
+      socket.disconnect();
+      socket.connect();
+    }
+    forma.kods.value = '';
+    forma.vards.value = vards;
+    raditKludu(kludasLauks, '');
+    $('[data-paldies]').hidden = !paldies;
+    $('[data-ieprieksejais]').hidden = !ieprieksejaSpele;
+    if (ieprieksejaSpele) $('[data-ieprieksejais-saite]').href = `/speles/${ieprieksejaSpele}`;
+    $('[data-beigu-pogas]').hidden = true;
+    if (location.pathname !== '/join' || location.search) history.replaceState(null, '', '/join');
+    radit('pievienoties');
+    forma.kods.focus();
   }
 
   function pievienojies(atb) {
@@ -77,6 +107,8 @@
       kods: atb.kods,
     });
     manaBalss = atb.manaBalss;
+    $('[data-paldies]').hidden = true;
+    $('[data-ieprieksejais]').hidden = true;
     $('[data-vards]').textContent = atb.dalibnieks.vards;
     $('[data-kods-teksts]').textContent = atb.kods;
     if (location.search !== `?kods=${atb.kods}`) history.replaceState(null, '', `/join?kods=${atb.kods}`);
@@ -92,6 +124,10 @@
   });
 
   socket.on('disconnect', () => {
+    if (apzinatiAtvienots) {
+      apzinatiAtvienots = false;
+      return;
+    }
     savienojums.textContent = 'Savienojums pazuda. Atjaunojam…';
     savienojums.classList.add('bridinajums');
   });
@@ -323,7 +359,12 @@
       kopejais.hidden = false;
       $('[data-k-mani]').textContent = 'Vadītājs beidza spēli, pirms tika nospēlēta kāda kārta.';
     }
+    $('[data-beigu-pogas]').hidden = !s.beigusies;
   });
+
+  // Pēc spēles beigām: jauna spēle (vārds saglabāts) vai iziešana (lauki tukši)
+  $('[data-jauna-spele]').addEventListener('click', () => aizmirstSpeli({ vards: identitate?.vards ?? '' }));
+  $('[data-iziet]').addEventListener('click', () => aizmirstSpeli({ paldies: true }));
 
   // Vadītājs atvēra nākamo kārtu: atpakaļ uz uzgaidāmo telpu balsot par atlikušajām tēmām
   socket.on('nakama_karta', () => {

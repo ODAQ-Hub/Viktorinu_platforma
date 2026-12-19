@@ -119,6 +119,11 @@ export function izveidotSocketServeri(httpServeris) {
             throw new SpelesKluda('Neizdevās atgriezties spēlē. Pievienojies vēlreiz ar kodu.');
           }
           rezultats = await atrastDalibnieku(id);
+          // Spēle beigusies: istabā nepievienojam, pārlūks to aizmirst un piedāvā saiti uz rezultātiem.
+          // Datubāzē nekas netiek dzēsts (rezultātus izmanto statistika un MCP).
+          if (rezultats.beigusies) {
+            return ack({ ok: false, beigusies: true, speleId: rezultats.speleId, kluda: 'Šī spēle ir beigusies.' });
+          }
         } else {
           const ip = klientaIp(socket);
           if (kodiBloketi(ip)) {

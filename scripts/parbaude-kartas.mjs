@@ -171,10 +171,11 @@ parbaude('beigušu spēli sākt nevar', !a.ok, a.kluda);
 const D = await savienot();
 a = await emit(D, 'pievienoties', { kods, vards: 'Vēlais' });
 parbaude('beigušai spēlei pievienoties nevar', !a.ok && a.kluda.includes('vairs nav derīgs'), a.kluda);
-const gala = nakamais(D, 'statistika', 5000);
 a = await emit(D, 'pievienoties', { dalibnieksId: B.id, zetons: B.zetons });
-const g = await gala;
-parbaude('atgriežoties pēc beigām redz gala rezultātus', a.ok && g.beigusies && g.kopejais !== null);
+parbaude('atgriežoties pēc beigām: spēle aizmirsta, saite uz rezultātiem', !a.ok && a.beigusies === true && a.speleId === speleId, JSON.stringify(a));
+// Ar to pašu savienojumu var uzreiz pievienoties citai spēlei (vecā neatgriež)
+a = await emit(D, 'pievienoties', { kods: '000000', vards: 'Vēlais' });
+parbaude('pēc tam var ievadīt citu kodu (serveris to pārbauda kā jaunu)', !a.ok && a.lauks === 'kods', a.kluda);
 
 const lapa = await fetch(`${BAZE}/speles/${speleId}`);
 const lapasHtml = await lapa.text();
