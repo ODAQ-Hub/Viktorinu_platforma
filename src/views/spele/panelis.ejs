@@ -1,0 +1,50 @@
+<%
+  const datums = (d) => new Date(d).toLocaleString('lv-LV', { timeZone: 'Europe/Riga', dateStyle: 'short', timeStyle: 'short' });
+%>
+<%- include('../partials/galva') %>
+
+<p><a href="/vaditajs/speles">← Visas spēles</a></p>
+
+<section class="kartite spele-kods-kartite">
+  <p class="blavs">Spēles kods</p>
+  <p class="spele-kods"><%= spele.kods %></p>
+  <p>Dalībnieki atver <strong class="adrese"><%= adrese %></strong></p>
+  <p class="birkas">
+    <span class="birka">Taimeris: <%= spele.taimeris_s %> s</span>
+    <span class="birka">Jautājumi kārtā: <%= spele.jautajumu_skaits %></span>
+    <span class="birka <%= spele.beidzies ? 'birka-bridinajums' : '' %>">
+      Kods derīgs līdz <%= datums(spele.koda_deriguma_beigas) %><%= spele.beidzies ? ' (beidzies)' : '' %>
+    </span>
+  </p>
+</section>
+
+<section class="kartite" id="telpa" data-spele-id="<%= spele.id %>">
+  <h2>Uzgaidāmā telpa</h2>
+  <p class="savienojums" data-savienojums aria-live="polite">Savienojas…</p>
+
+  <h3>Balsojums par <span data-karta-nr>1</span>. kārtas tēmu</h3>
+  <ul class="balsu-saraksts" data-temas></ul>
+
+  <h3>Dalībnieki: <span data-skaits>0</span> / <span data-max>15</span></h3>
+  <ul class="dalibnieku-saraksts" data-dalibnieki></ul>
+  <p class="blavs" data-nav-dalibnieku>Vēl neviens nav pievienojies.</p>
+</section>
+
+<form class="kartite" method="post" action="/vaditajs/speles/<%= spele.id %>/derigums">
+  <h2>Mainīt koda derīgumu</h2>
+  <% if (saglabats) { %><p class="pazinojums-ok" role="status">Koda derīgums nomainīts.</p><% } %>
+  <%- include('../partials/kludu-kopsavilkums', { kludas, kluduVirsraksts: 'Neizdevās nomainīt:' }) %>
+  <label for="deriguma_stundas">Kods derīgs vēl (no šī brīža)</label>
+  <select id="deriguma_stundas" name="deriguma_stundas">
+    <% [1, 2, 3, 4, 6, 8, 12, 24].forEach((h) => { %>
+      <option value="<%= h %>" <%= h === 3 ? 'selected' : '' %>><%= h %> h</option>
+    <% }) %>
+  </select>
+  <div class="formas-pogas">
+    <button class="poga" type="submit">Saglabāt derīgumu</button>
+  </div>
+</form>
+
+<script src="/socket.io/socket.io.js" defer></script>
+<script src="/js/panelis.js" defer></script>
+<%- include('../partials/kajene') %>

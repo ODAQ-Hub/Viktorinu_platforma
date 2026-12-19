@@ -1,0 +1,54 @@
+<%- include('../partials/galva') %>
+
+<div id="dalibnieks" data-kods="<%= kods %>">
+
+  <!-- 1. Pievienošanās -->
+  <section class="kartite" data-skats="pievienoties">
+    <h1>Pievienoties spēlei</h1>
+    <form data-forma novalidate>
+      <div class="kludu-kopsavilkums" role="alert" data-kluda hidden></div>
+
+      <label for="kods">Spēles kods</label>
+      <input id="kods" name="kods" type="text" inputmode="numeric" autocomplete="off"
+             maxlength="6" pattern="[0-9]{6}" placeholder="123456" value="<%= kods %>" class="kods-lauks">
+
+      <label for="vards">Tavs vārds spēlē</label>
+      <input id="vards" name="vards" type="text" autocomplete="nickname" maxlength="20" placeholder="3–20 rakstzīmes">
+      <p class="blavs maza-piezime">Ieteicams lietot segvārdu, nevis īsto vārdu. To redzēs visi spēlētāji.</p>
+
+      <div class="formas-pogas">
+        <button class="poga poga-galvena" type="submit">Pievienoties</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 2. Uzgaidāmā telpa -->
+  <section data-skats="telpa" hidden>
+    <div class="kartite">
+      <h1>Sveiks, <span data-vards></span>!</h1>
+      <p class="savienojums" data-savienojums aria-live="polite"></p>
+      <p>Tu esi spēlē <strong data-kods-teksts></strong>. Gaidām, kad vadītājs sāks.</p>
+      <ul class="instrukcija">
+        <li>Uz katru jautājumu ir <strong data-taimeris>15</strong> sekundes un 4 atbilžu varianti.</li>
+        <li>Atbildēt var vienu reizi. Jo ātrāk pareizi atbildi, jo vairāk punktu.</li>
+        <li>Neaizver šo lapu. Ja savienojums pazūd, tu automātiski atgriezīsies spēlē.</li>
+      </ul>
+    </div>
+
+    <div class="kartite">
+      <h2>Balso par <span data-karta-nr>1</span>. kārtas tēmu</h2>
+      <p class="blavs">Spēlēs tēmu ar visvairāk balsīm. Balsi var mainīt līdz spēles sākumam.</p>
+      <div class="kludu-kopsavilkums" role="alert" data-balss-kluda hidden></div>
+      <div class="balsosanas-pogas" data-temas></div>
+    </div>
+
+    <div class="kartite">
+      <h2>Spēlētāji: <span data-skaits>0</span></h2>
+      <ul class="dalibnieku-saraksts" data-dalibnieki></ul>
+    </div>
+  </section>
+</div>
+
+<script src="/socket.io/socket.io.js" defer></script>
+<script src="/js/dalibnieks.js" defer></script>
+<%- include('../partials/kajene') %>

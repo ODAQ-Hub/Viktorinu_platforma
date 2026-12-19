@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -7,6 +8,8 @@ import { temasRouter } from './routes/temas.js';
 import { vaditajsRouter } from './routes/vaditajs.js';
 import { miRouter } from './routes/mi.js';
 import { ieejaRouter, noteiktVaditaju, pieprasitVaditaju } from './routes/ieeja.js';
+import { spelesRouter } from './routes/speles.js';
+import { izveidotSocketServeri } from './spele/socket.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORTS = Number(process.env.PORT) || 3000;
@@ -43,6 +46,7 @@ app.use(ieejaRouter); // /vaditajs/ieiet un /iziet ir pieejami bez sesijas
 app.use('/vaditajs', pieprasitVaditaju); // visas pārējās /vaditajs lapas tikai vadītājam
 app.use(vaditajsRouter);
 app.use(miRouter);
+app.use(spelesRouter);
 
 // Render veselības pārbaude: serveris un datubāze
 app.get('/veseliba', async (req, res) => {
@@ -70,6 +74,10 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORTS, () => {
+// Express un Socket.IO uz viena HTTP servera (Render: viens Web Service)
+const httpServeris = http.createServer(app);
+izveidotSocketServeri(httpServeris);
+
+httpServeris.listen(PORTS, () => {
   console.log(`Serveris darbojas: http://localhost:${PORTS}`);
 });

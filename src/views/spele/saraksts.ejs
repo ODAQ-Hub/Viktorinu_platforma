@@ -1,0 +1,77 @@
+<%
+  const izveleta = (id) => (vertibas.temas || []).map(String).includes(String(id));
+  const statusaNosaukums = { gaida: 'Gaida dalībniekus', notiek: 'Notiek', beigusies: 'Beigusies' };
+  const datums = (d) => new Date(d).toLocaleString('lv-LV', { timeZone: 'Europe/Riga', dateStyle: 'short', timeStyle: 'short' });
+%>
+<%- include('../partials/galva') %>
+
+<h1>Spēles</h1>
+
+<form class="kartite" method="post" action="/vaditajs/speles" novalidate>
+  <h2>Jauna spēle</h2>
+  <%- include('../partials/kludu-kopsavilkums', { kludas, kluduVirsraksts: 'Spēli neizdevās izveidot:' }) %>
+
+  <fieldset class="atbilzu-grupa" <%- kludas.temas ? 'aria-invalid="true"' : '' %>>
+    <legend>Izvēlies tieši <%= temuSkaits %> tēmas</legend>
+    <% temas.forEach((t) => { %>
+      <label class="izvele">
+        <input type="checkbox" name="temas" value="<%= t.id %>" <%= izveleta(t.id) ? 'checked' : '' %>>
+        <span><%= t.nosaukums %> <span class="blavs">(<%= t.skaits %> jaut.)</span></span>
+      </label>
+    <% }) %>
+    <% if (temas.length < temuSkaits) { %>
+      <p class="lauka-kluda">Bibliotēkā ir tikai <%= temas.length %> tēmas. Vispirms izveido vēl.</p>
+    <% } %>
+  </fieldset>
+  <% if (kludas.temas) { %><p class="lauka-kluda"><%= kludas.temas %></p><% } %>
+
+  <label for="taimeris_s">Laiks vienam jautājumam</label>
+  <select id="taimeris_s" name="taimeris_s">
+    <% for (let s = 10; s <= 20; s++) { %>
+      <option value="<%= s %>" <%= String(vertibas.taimeris_s) === String(s) ? 'selected' : '' %>><%= s %> sekundes</option>
+    <% } %>
+  </select>
+  <% if (kludas.taimeris_s) { %><p class="lauka-kluda"><%= kludas.taimeris_s %></p><% } %>
+
+  <label for="jautajumu_skaits">Jautājumu skaits kārtā</label>
+  <select id="jautajumu_skaits" name="jautajumu_skaits">
+    <% for (let n = 10; n <= 12; n++) { %>
+      <option value="<%= n %>" <%= String(vertibas.jautajumu_skaits) === String(n) ? 'selected' : '' %>><%= n %></option>
+    <% } %>
+  </select>
+  <% if (kludas.jautajumu_skaits) { %><p class="lauka-kluda"><%= kludas.jautajumu_skaits %></p><% } %>
+
+  <label for="deriguma_stundas">Kods derīgs</label>
+  <select id="deriguma_stundas" name="deriguma_stundas">
+    <% [1, 2, 3, 4, 6, 8, 12, 24].forEach((h) => { %>
+      <option value="<%= h %>" <%= String(vertibas.deriguma_stundas) === String(h) ? 'selected' : '' %>><%= h %> h</option>
+    <% }) %>
+  </select>
+  <% if (kludas.deriguma_stundas) { %><p class="lauka-kluda"><%= kludas.deriguma_stundas %></p><% } %>
+
+  <div class="formas-pogas">
+    <button class="poga poga-galvena" type="submit">Izveidot spēli</button>
+  </div>
+</form>
+
+<h2>Iepriekšējās spēles</h2>
+<% if (speles.length === 0) { %>
+  <p class="blavs">Vēl nav nevienas spēles.</p>
+<% } %>
+<ul class="temu-saraksts">
+  <% speles.forEach((s) => { %>
+    <li>
+      <a class="kartite tema-kartite" href="/vaditajs/speles/<%= s.id %>">
+        <h2 class="spele-kods-mazs"><%= s.kods %></h2>
+        <p class="birkas">
+          <span class="birka"><%= statusaNosaukums[s.statuss] %></span>
+          <span class="birka">Dalībnieki: <%= s.dalibnieki %></span>
+          <span class="birka">Izveidota <%= datums(s.izveidota) %></span>
+          <% if (s.beidzies && s.statuss !== 'beigusies') { %><span class="birka birka-bridinajums">Kods beidzies</span><% } %>
+        </p>
+      </a>
+    </li>
+  <% }) %>
+</ul>
+
+<%- include('../partials/kajene') %>

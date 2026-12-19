@@ -81,6 +81,21 @@ export function drosaAtpakalAdrese(adrese) {
   return adrese;
 }
 
+// ---------- Dalībnieka atgriešanās žetons ----------
+// Glabājas dalībnieka pārlūka localStorage. Ar to (nevis tikai ar vārdu) dalībnieks atgriežas
+// spēlē pēc savienojuma pārrāvuma, tāpēc cits nevar uzdoties par viņu, zinot vārdu.
+export function dalibniekaZetons(dalibnieksId) {
+  const a = atslega();
+  if (!a) throw new Error('SESIJAS_ATSLEGA nav iestatīta vai ir īsāka par 32 rakstzīmēm.');
+  return parakstit(`dalibnieks:${dalibnieksId}`, a);
+}
+
+export function irDersZetons(dalibnieksId, zetons) {
+  const a = atslega();
+  if (!a || typeof zetons !== 'string' || !Number.isSafeInteger(dalibnieksId)) return false;
+  return vienadi(zetons, parakstit(`dalibnieks:${dalibnieksId}`, a));
+}
+
 // ---------- Mēģinājumu limits nepareizām parolēm ----------
 const MAX_MEGINAJUMI = 5;
 const LOGS_MS = 15 * 60 * 1000;

@@ -427,3 +427,143 @@ input[type="password"] {
   list-style: none;
   margin-left: -1.2rem;
 }
+
+/* Spēle: kods, telpa, balsošana */
+.spele-kods-kartite {
+  text-align: center;
+}
+
+.spele-kods {
+  margin: 0;
+  font-size: clamp(2.75rem, 14vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  font-variant-numeric: tabular-nums;
+}
+
+.spele-kods-mazs {
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.adrese {
+  word-break: break-all;
+}
+
+.kods-lauks {
+  font-size: 1.75rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.maza-piezime {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+.savienojums:empty {
+  display: none;
+}
+
+.savienojums {
+  margin: 0.5rem 0;
+  color: var(--blavs);
+}
+
+.savienojums.bridinajums {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #fdecc8;
+  color: #7a4b00;
+}
+
+.instrukcija {
+  padding-left: 1.2rem;
+}
+
+.balsosanas-pogas {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.balss-poga {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 3.5rem;
+  text-align: left;
+}
+
+.balss-poga.izveleta {
+  background: var(--akcents);
+  color: #fff;
+}
+
+.balsu-skaits {
+  font-size: 0.9rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.balsu-saraksts {
+  list-style: none;
+  padding: 0;
+}
+
+.balsu-saraksts li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--robeza);
+  border-radius: 8px;
+}
+
+.balsu-saraksts li.vadosa {
+  border-color: var(--akcents);
+  background: #eceefa;
+}
+
+.dalibnieku-saraksts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+}
+
+.dalibnieku-saraksts li {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: #dcf5e3;
+}
+
+.dalibnieku-saraksts li::before {
+  content: "● ";
+  color: #2e7d32;
+}
+
+.dalibnieku-saraksts li.bezsaiste {
+  background: #eee;
+  color: var(--blavs);
+}
+
+.dalibnieku-saraksts li.bezsaiste::before {
+  color: #999;
+}
+
+.dalibnieku-saraksts li.es {
+  font-weight: 700;
+  outline: 2px solid var(--akcents);
+}
+
+.dalibnieku-saraksts li.balsojis::after {
+  content: " ✓";
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 1rem 0 0.5rem;
+}

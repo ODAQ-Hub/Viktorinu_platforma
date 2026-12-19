@@ -73,3 +73,13 @@ Katram posmam: galvenā uzvedne, ko MI izdarīja, un MI kļūdas (kas bija nepar
 
 **MI kļūdas:**
 - Pirmais Render deploy neizdevās: lietotne avarēja startā ar `Invalid URL`. MI norādījumos lika "nokopēt `DATABASE_URL` no `.env`", bet nepārbaudīja un nepateica, ka `neon init` vērtību ierakstīja pēdiņās (`DATABASE_URL="postgresql://…"`). Node `dotenv` pēdiņas noņem, Render nē. Pamanīju pēc Render žurnāla; MI pievienoja skaidru latvisku kļūdas paziņojumu (bez adreses izdrukāšanas, jo tajā ir parole), un vadītājs Render panelī noņēma pēdiņas.
+
+## 8. posms: Uzgaidāmā telpa
+
+**Uzvedne:** "strādā, sākam 8. posmu"
+
+**Rezultāts:** Vadītājs lapā "Spēles" izveido spēli: izvēlas tieši 4 tēmas, taimeri 10–20 s, 10–12 jautājumus un koda derīgumu (noklusējumā 3 h, var mainīt arī vēlāk). Serveris izveido unikālu 6 ciparu kodu. Dalībnieks atver `/join?kods=…`, ievada segvārdu un nonāk uzgaidāmajā telpā: sveiciens, īsa instrukcija, balsošana par vienu no 4 tēmām (balsi var mainīt) un spēlētāju saraksts. Vadītāja panelis reāllaikā (Socket.IO istaba `spele:<id>`) rāda dalībniekus (tiešsaistē/bezsaistē, nobalsojis) un balsojumu ar vadošo tēmu. Pēc lapas atjaunošanas vai savienojuma pārrāvuma dalībnieks atgriežas ar to pašu vārdu un balsi (localStorage + parakstīts žetons). Serveris pārbauda: kods (6 cipari, eksistē, nav beidzies), vārds 3–20 rakstzīmes, aizņemts vārds (neatkarīgi no burtu lieluma), maksimums 15 dalībnieki. Svešas vietnes Socket.IO savienojumi un vadītāja notikumi bez sesijas tiek noraidīti. Integrācijas pārbaude `scripts/parbaude-telpa.mjs` (29 pārbaudes ar īstiem Socket.IO klientiem testa datubāzes zarā) un ekrānuzņēmumi telefonā un datorā (`scripts/ekrans-telpa.mjs`).
+
+**MI kļūdas:**
+- MI ieviesa aizsardzību pret koda minēšanu: 10 nepareizi kodi 10 minūtēs no vienas IP adreses → bloķēšana. Ekrānuzņēmumos pēc testiem dalībnieks ar **pareizu** kodu saņēma "Pārāk daudz nepareizu kodu". Klasē visi 15 dalībnieki parasti ir aiz vienas skolas Wi-Fi publiskās IP, tāpēc dažas pārrakstīšanās bloķētu visu klasi. Limits palielināts līdz 40 (koda uzminēšanas iespēja joprojām < 0,1 %), pārbaude atjaunota.
+- Pirmajā integrācijas pārbaudē balss maiņa "neizdevās": vadītājs redzēja abas balsis pie vecās tēmas. Datubāzē balss bija pareiza (atgriežoties dalībnieks redzēja jauno balsi). Kļūda bija pašā testā: tas gaidīja "nākamo" telpas atjauninājumu, bet saņēma iepriekšējās balss izsūtījumu, kas pienāca vēlāk par apstiprinājumu. Tests izlabots, lai gaidītu stāvokli ar konkrētu nosacījumu.
