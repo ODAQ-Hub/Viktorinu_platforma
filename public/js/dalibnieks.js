@@ -293,28 +293,43 @@
     }
   });
 
-  // ---------- Kārtas rezultāti ----------
+  // ---------- Rezultāti ----------
   socket.on('statistika', (s) => {
     radit('statistika');
     jautajums = null;
-    $('[data-s-nr]').textContent = s.kartaNr;
-    $('[data-s-tema]').textContent = s.tema;
-    const mans = identitate ? s.reitings.find((r) => r.id === identitate.dalibnieksId) : null;
-    $('[data-s-mani]').textContent = mans
-      ? `Tev ${mans.punkti} punkti un ${mans.vieta}. vieta (${mans.pareizas} no ${s.jautajumi} pareizi).`
-      : '';
-    $('[data-s-reitings]').replaceChildren(
-      ...s.reitings.map((r) => {
-        const li = document.createElement('li');
-        if (mans && r.id === mans.id) li.classList.add('es');
-        const vards = document.createElement('span');
-        vards.textContent = r.vards;
-        const punkti = document.createElement('strong');
-        punkti.textContent = `${r.punkti} p.`;
-        li.append(vards, punkti);
-        return li;
-      }),
-    );
+    const mansId = identitate?.dalibnieksId ?? null;
+
+    const kopejais = $('[data-s-kopejais]');
+    kopejais.hidden = !s.kopejais;
+    if (s.kopejais) {
+      $('[data-k-mani]').textContent = Statistika.mansTeksts(s.kopejais.reitings, mansId, s.kopejais.jautajumi);
+      Statistika.nominacijas($('[data-k-nominacijas]'), s.kopejais.nominacijas);
+      Statistika.reitings($('[data-k-reitings]'), s.kopejais.reitings, { jautajumi: s.kopejais.jautajumi, mansId });
+      $('[data-k-saite]').href = `/speles/${s.speleId}`;
+    }
+
+    // Ja nospēlēta tikai viena kārta, kopējais reitings ir tas pats, ko kārtas: nedublējam
+    const karta = $('[data-s-karta]');
+    karta.hidden = !s.karta || (s.kopejais && s.kartuSkaits === 1);
+    if (s.karta) {
+      $('[data-s-virsraksts]').textContent = `${s.karta.nr}. kārta beigusies`;
+      $('[data-s-tema]').textContent = s.karta.tema;
+      $('[data-s-mani]').textContent = Statistika.mansTeksts(s.karta.reitings, mansId, s.karta.jautajumi);
+      Statistika.nominacijas($('[data-s-nominacijas]'), s.karta.nominacijas);
+      Statistika.reitings($('[data-s-reitings]'), s.karta.reitings, { jautajumi: s.karta.jautajumi, mansId });
+    }
+    $('[data-s-gaidi]').hidden = s.beigusies || s.vairTemu === 0;
+    if (s.beigusies && !s.karta) {
+      kopejais.hidden = false;
+      $('[data-k-mani]').textContent = 'Vadītājs beidza spēli, pirms tika nospēlēta kāda kārta.';
+    }
+  });
+
+  // Vadītājs atvēra nākamo kārtu: atpakaļ uz uzgaidāmo telpu balsot par atlikušajām tēmām
+  socket.on('nakama_karta', () => {
+    manaBalss = null;
+    radit('telpa');
+    if (pedejaisStavoklis) zimetTelpu(pedejaisStavoklis);
   });
 
   radit(identitate ? 'telpa' : 'pievienoties');

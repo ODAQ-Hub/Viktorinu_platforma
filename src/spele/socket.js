@@ -1,6 +1,6 @@
 // Socket.IO: katrai spēlei sava istaba `spele:<id>`.
-// Notikumi no klienta: pievienoties, balsot, atbildet; vadītājam: vaditajs:skatit, sakt.
-// No servera: telpa:atjaunota, jautajums, atbilzu_skaits, pareiza_atbilde, statistika.
+// Notikumi no klienta: pievienoties, balsot, atbildet; vadītājam: vaditajs:skatit, sakt, nakama_karta, beigt.
+// No servera: telpa:atjaunota, jautajums, atbilzu_skaits, pareiza_atbilde, statistika, nakama_karta.
 import { Server } from 'socket.io';
 import { dalibniekaZetons, irDerigaSesija, irDersZetons, nolasitSikdatni } from '../drosiba/sesija.js';
 import { pievienosanasShema } from '../validacija/speles.js';
@@ -81,6 +81,7 @@ export function izveidotSocketServeri(httpServeris) {
     stavoklis.dalibnieki = stavoklis.dalibnieki.map((d) => ({ ...d, tiessaiste: online.has(d.id) }));
     // Kārta datubāzē "notiek", bet servera atmiņā tās nav (pārstartēšana) → vadītājs var turpināt
     stavoklis.kartaApturta = stavoklis.kartaNotiek && !dzinejs.irAktiva(speleId);
+    stavoklis.balsosana = !stavoklis.kartaNotiek && dzinejs.balsosanaAtverta(speleId, stavoklis.kartaNr);
     io.to(istaba(speleId)).emit('telpa:atjaunota', stavoklis);
   }
 
@@ -207,6 +208,22 @@ export function izveidotSocketServeri(httpServeris) {
         ack({ ok: false, kluda: err instanceof SpelesKluda ? err.message : 'Servera kļūda. Mēģini vēlreiz.' });
       }
     });
+
+    // Starp kārtām: atvērt balsošanu par nākamo kārtu vai beigt spēli (tikai vadītājs)
+    for (const [notikums, darbiba] of [['nakama_karta', dzinejs.nakamaKarta], ['beigt', dzinejs.beigt]]) {
+      socket.on(notikums, async (dati, ack) => {
+        ack = drosaAtbilde(ack);
+        try {
+          if (!socket.data.vaditajs) throw new SpelesKluda('Vajag pieteikties kā vadītājam.');
+          const speleId = Number(dati?.speleId);
+          if (!Number.isSafeInteger(speleId)) throw new SpelesKluda('Spēle nav atrasta.');
+          ack(await darbiba(speleId));
+        } catch (err) {
+          if (!(err instanceof SpelesKluda)) console.error(`${notikums}:`, err);
+          ack({ ok: false, kluda: err instanceof SpelesKluda ? err.message : 'Servera kļūda. Mēģini vēlreiz.' });
+        }
+      });
+    }
 
     socket.on('atbildet', async (dati, ack) => {
       ack = drosaAtbilde(ack);

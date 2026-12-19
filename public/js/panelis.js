@@ -12,6 +12,8 @@
   const saktPoga = $('[data-sakt]');
   const saktKluda = $('[data-sakt-kluda]');
   const neizskirts = $('[data-neizskirts]');
+  const nakamaPoga = $('[data-nakama]');
+  const beigtPoga = $('[data-beigt]');
 
   let vardi = new Map(); // dalibnieksId → vārds
   let jautajums = null;
@@ -44,10 +46,19 @@
     $('[data-max]').textContent = st.maxDalibnieku;
     $('[data-nav-dalibnieku]').hidden = st.dalibnieki.length > 0;
 
+    // Stāvokļi: balsošana → kārta notiek → rezultāti → ("Nākamā kārta") balsošana … → beigas
+    const beigusies = st.spele.statuss === 'beigusies';
     const kartaIet = st.kartaNotiek && !st.kartaApturta;
     const visasNospeletas = st.kartaNr > st.temas.length;
-    $('[data-balsojums]').hidden = st.kartaNotiek || visasNospeletas;
-    $('[data-vadiba]').hidden = kartaIet || (visasNospeletas && !st.kartaApturta) || st.spele.statuss === 'beigusies';
+    const balso = st.balsosana && !visasNospeletas && !beigusies;
+    const starpKartam = !st.kartaNotiek && !st.balsosana && !visasNospeletas && !beigusies;
+    $('[data-balsojums]').hidden = !balso;
+    $('[data-vadiba]').hidden = kartaIet || beigusies;
+    $('[data-beigusies]').hidden = !beigusies;
+    saktPoga.hidden = !(balso || st.kartaApturta);
+    nakamaPoga.hidden = !starpKartam;
+    nakamaPoga.textContent = `Nākamā kārta (${st.kartaNr}.): balsot par tēmu`;
+    beigtPoga.hidden = beigusies || (st.kartaNr === 1 && !st.kartaNotiek);
     saktPoga.textContent = st.kartaApturta ? 'Turpināt kārtu' : `Sākt ${st.kartaNr}. kārtu`;
     saktPoga.disabled = !st.kartaApturta && st.dalibnieki.length === 0;
     if (st.kartaApturta) raditKludu('Kārta tika pārtraukta (serveris pārstartējās). Nospied “Turpināt kārtu”.');
@@ -110,6 +121,22 @@
     });
   }
   saktPoga.addEventListener('click', () => sakt());
+
+  function vaditajaDarbiba(notikums, poga) {
+    raditKludu('');
+    poga.disabled = true;
+    socket.emit(notikums, { speleId }, (atb) => {
+      poga.disabled = false;
+      if (!atb?.ok) raditKludu(atb?.kluda || 'Neizdevās.');
+    });
+  }
+  nakamaPoga.addEventListener('click', () => {
+    $('[data-s-kopejais]').hidden = true;
+    vaditajaDarbiba('nakama_karta', nakamaPoga);
+  });
+  beigtPoga.addEventListener('click', () => {
+    if (confirm('Beigt spēli? Dalībnieki redzēs gala rezultātus, un turpināt vairs nevarēs.')) vaditajaDarbiba('beigt', beigtPoga);
+  });
 
   // ---------- Jautājums ----------
   function apturetLaiku() {
@@ -195,16 +222,27 @@
     return li;
   }
 
-  // ---------- Kārtas rezultāti ----------
+  // ---------- Rezultāti ----------
   socket.on('statistika', (s) => {
     jautajums = null;
     apturetLaiku();
     spelesSkats.hidden = true;
-    statistikasSkats.hidden = false;
-    $('[data-s-nr]').textContent = s.kartaNr;
-    $('[data-s-tema]').textContent = s.tema;
-    $('[data-s-reitings]').replaceChildren(
-      ...s.reitings.map((r) => reitingaRinda(r.vards, `${r.punkti} p.`, `${r.pareizas}/${s.jautajumi} pareizi`)),
-    );
+    statistikasSkats.hidden = !s.karta || (s.kopejais && s.kartuSkaits === 1);
+    if (s.karta) {
+      $('[data-s-nr]').textContent = s.karta.nr;
+      $('[data-s-tema]').textContent = s.karta.tema;
+      Statistika.nominacijas($('[data-s-nominacijas]'), s.karta.nominacijas);
+      Statistika.reitings($('[data-s-reitings]'), s.karta.reitings, { jautajumi: s.karta.jautajumi });
+    }
+    $('[data-s-kopejais]').hidden = !s.kopejais;
+    if (s.kopejais) {
+      Statistika.nominacijas($('[data-k-nominacijas]'), s.kopejais.nominacijas);
+      Statistika.reitings($('[data-k-reitings]'), s.kopejais.reitings, { jautajumi: s.kopejais.jautajumi });
+    }
+  });
+
+  // Jaunā kārta sākusies: iepriekšējās kārtas rezultātus paslēpj
+  socket.on('nakama_karta', () => {
+    statistikasSkats.hidden = true;
   });
 })();

@@ -65,18 +65,28 @@
     <p class="blavs centra" data-j-skaits></p>
   </section>
 
-  <!-- 4. Kārtas rezultāti -->
+  <!-- 4. Rezultāti: pēc kārtas, un spēles beigās arī kopējais reitings -->
   <section data-skats="statistika" hidden>
-    <div class="kartite">
-      <h1><span data-s-nr></span>. kārta beigusies</h1>
+    <div class="kartite" data-s-kopejais hidden>
+      <h1>Spēle beigusies!</h1>
+      <h2>Kopējais reitings</h2>
+      <p class="mani-punkti" data-k-mani></p>
+      <ul class="nominacijas" data-k-nominacijas></ul>
+      <ol class="reitings" data-k-reitings></ol>
+      <a class="poga" data-k-saite href="/">Visi spēles rezultāti</a>
+    </div>
+    <div class="kartite" data-s-karta>
+      <h1 data-s-virsraksts></h1>
       <p class="blavs">Tēma: <span data-s-tema></span></p>
       <p class="mani-punkti" data-s-mani></p>
+      <ul class="nominacijas" data-s-nominacijas></ul>
       <ol class="reitings" data-s-reitings></ol>
-      <p class="blavs">Gaidi vadītāju.</p>
+      <p class="blavs" data-s-gaidi>Gaidi vadītāju: nākamajā kārtā balsosim par atlikušajām tēmām.</p>
     </div>
   </section>
 </div>
 
 <script src="/socket.io/socket.io.js" defer></script>
+<script src="/js/statistika.js" defer></script>
 <script src="/js/dalibnieks.js" defer></script>
 <%- include('../partials/kajene') %>

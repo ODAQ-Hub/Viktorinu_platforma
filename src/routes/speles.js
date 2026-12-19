@@ -5,6 +5,7 @@ import { pool } from '../db/pool.js';
 import { kludasPecLauka } from '../validacija/temas.js';
 import { TEMU_SKAITS, derigumsShema, kodsShema, speleNoFormas, speleShema } from '../validacija/speles.js';
 import { SpelesKluda, izveidotSpeli, mainitDerigumu } from '../spele/telpa.js';
+import { spelesStatistika } from '../spele/statistika.js';
 
 export const spelesRouter = Router();
 
@@ -16,6 +17,16 @@ spelesRouter.get('/join', (req, res) => {
     virsraksts: 'Pievienoties spēlei',
     kods: kods.success ? kods.data : '',
   });
+});
+
+// Vienas spēles rezultāti (publiski): katras kārtas un kopējais reitings ar nominācijām.
+// Kods redzams tikai beigušai spēlei, kad ar to vairs nevar pievienoties.
+spelesRouter.get('/speles/:id', async (req, res, next) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) return next();
+  const stat = await spelesStatistika(pool, id);
+  if (!stat) return next();
+  res.render('spele/rezultati', { virsraksts: 'Spēles rezultāti', stat });
 });
 
 // ---------- Vadītājs ----------

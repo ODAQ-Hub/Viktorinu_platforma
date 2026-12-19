@@ -129,7 +129,7 @@ export async function atrastDalibnieku(dalibnieksId) {
     [dalibnieksId],
   );
   if (!d) throw new SpelesKluda('Tavs dalībnieka ieraksts vairs nav atrodams. Pievienojies vēlreiz.');
-  if (d.statuss === 'beigusies') throw new SpelesKluda('Šī spēle jau ir beigusies.');
+  // Arī beigušās spēles dalībnieks var atgriezties: viņš redzēs gala rezultātus
   return { speleId: d.spele_id, kods: d.kods, dalibnieks: { id: d.id, vards: d.vards } };
 }
 

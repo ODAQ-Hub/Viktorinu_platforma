@@ -5,7 +5,8 @@
 import crypto from 'node:crypto';
 import { pool } from '../db/pool.js';
 import { TEMU_SKAITS } from '../validacija/speles.js';
-import { aprekinatPunktus, izveletiesTemu, sakartotReitingu, sajaukt } from './punkti.js';
+import { aprekinatPunktus, izveletiesTemu, sajaukt } from './punkti.js';
+import { spelesStatistika } from './statistika.js';
 import { SpelesKluda, telpasStavoklis } from './telpa.js';
 
 export const PAREIZAS_RADISANA_MS = 3000;
@@ -18,8 +19,12 @@ const randomInt = (n) => crypto.randomInt(n);
 export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
   const aktivas = new Map(); // speleId → kārtas stāvoklis atmiņā
   const sakas = new Set(); // aizsardzība pret dubultu "Sākt" klikšķi
+  // Spēles, kurās pēc kārtas vadītājs ir atvēris balsošanu par nākamo kārtu ("Nākamā kārta").
+  // Pirms 1. kārtas balsošana ir atvērta vienmēr. Pēc pārstartēšanas vadītājs pogu nospiež vēlreiz.
+  const balsosana = new Set();
 
   const irAktiva = (speleId) => aktivas.has(speleId);
+  const balsosanaAtverta = (speleId, kartaNr) => kartaNr === 1 || balsosana.has(speleId);
 
   // ---------- Kārtas sākšana ----------
   async function sakt(speleId, temaIzvele = null) {
@@ -44,6 +49,9 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       if (telpa.spele.statuss === 'beigusies') throw new SpelesKluda('Spēle jau ir beigusies.');
       if (!telpa.dalibnieki.length) throw new SpelesKluda('Vēl nav neviena dalībnieka.');
       if (telpa.kartaNr > TEMU_SKAITS) throw new SpelesKluda('Visas tēmas jau ir nospēlētas.');
+      if (!balsosanaAtverta(speleId, telpa.kartaNr)) {
+        throw new SpelesKluda('Vispirms nospied “Nākamā kārta”, lai dalībnieki varētu nobalsot par tēmu.');
+      }
 
       const izvele = izveletiesTemu(telpa.temas, temaIzvele);
       if (izvele.kluda) throw new SpelesKluda(izvele.kluda);
@@ -56,6 +64,7 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       }
 
       const kartaId = await izveidotKartu(speleId, izvele.temaId, telpa.kartaNr, telpa.spele.jautajumu_skaits);
+      balsosana.delete(speleId);
       const st = await ieladetKartu(kartaId);
       aktivas.set(speleId, st);
       await izsutitTelpu(speleId);
@@ -249,10 +258,64 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
 
   async function beigtKartu(st) {
     st.faze = 'beigas';
+    const pedeja = st.nr >= TEMU_SKAITS; // maksimums 4 kārtas: pēc pēdējās spēle beidzas pati
     await pool.query("UPDATE kartas SET statuss = 'pabeigta', beigas = now() WHERE id = $1", [st.kartaId]);
+    if (pedeja) await pool.query("UPDATE speles SET statuss = 'beigusies' WHERE id = $1", [st.speleId]);
     aktivas.delete(st.speleId);
-    io.to(istaba(st.speleId)).emit('statistika', await kartasStatistika(st.kartaId));
+    io.to(istaba(st.speleId)).emit('statistika', await statistikasZina(st.speleId));
     await izsutitTelpu(st.speleId);
+  }
+
+  // ---------- Starp kārtām: nākamā kārta vai spēles beigas ----------
+  async function nakamaKarta(speleId) {
+    if (aktivas.has(speleId)) throw new SpelesKluda('Kārta vēl notiek.');
+    const telpa = await telpasStavoklis(speleId);
+    if (!telpa) throw new SpelesKluda('Spēle nav atrasta.');
+    if (telpa.spele.statuss === 'beigusies') throw new SpelesKluda('Spēle jau ir beigusies.');
+    if (telpa.kartaNotiek) throw new SpelesKluda('Iepriekšējā kārta nav pabeigta. Nospied “Turpināt kārtu”.');
+    if (telpa.kartaNr === 1) throw new SpelesKluda('Pirmajai kārtai balsošana jau ir atvērta.');
+    if (telpa.kartaNr > TEMU_SKAITS) throw new SpelesKluda('Visas tēmas jau ir nospēlētas.');
+    balsosana.add(speleId);
+    io.to(istaba(speleId)).emit('nakama_karta', { kartaNr: telpa.kartaNr });
+    await izsutitTelpu(speleId);
+    return { ok: true, kartaNr: telpa.kartaNr };
+  }
+
+  // Vadītājs beidz spēli jebkurā brīdī. Ja kārta notiek, to aptur: jau iegūtie punkti paliek,
+  // neparādītie jautājumi statistikā neskaitās.
+  async function beigt(speleId) {
+    const { rows: [spele] } = await pool.query('SELECT statuss FROM speles WHERE id = $1', [speleId]);
+    if (!spele) throw new SpelesKluda('Spēle nav atrasta.');
+    if (spele.statuss === 'beigusies') throw new SpelesKluda('Spēle jau ir beigusies.');
+    const st = aktivas.get(speleId);
+    if (st) {
+      clearTimeout(st.taimeris);
+      aktivas.delete(speleId);
+    }
+    balsosana.delete(speleId);
+    await pool.query(
+      "UPDATE kartas SET statuss = 'pabeigta', beigas = now() WHERE spele_id = $1 AND statuss = 'notiek'",
+      [speleId],
+    );
+    await pool.query("UPDATE speles SET statuss = 'beigusies' WHERE id = $1", [speleId]);
+    io.to(istaba(speleId)).emit('statistika', await statistikasZina(speleId));
+    await izsutitTelpu(speleId);
+    return { ok: true };
+  }
+
+  // Notikuma `statistika` saturs: pēdējās kārtas statistika; ja spēle beigusies, arī kopējais
+  // reitings un nominācijas. Dalībnieku ID ir tikai, lai katrs atrastu sevi sarakstā.
+  async function statistikasZina(speleId) {
+    const s = await spelesStatistika(pool, speleId);
+    const beigusies = s.spele.statuss === 'beigusies';
+    return {
+      speleId,
+      beigusies,
+      karta: s.kartas.at(-1) ?? null,
+      kopejais: beigusies ? s.kopejais : null,
+      kartuSkaits: s.kartas.length,
+      vairTemu: TEMU_SKAITS - s.kartas.length,
+    };
   }
 
   // ---------- Atbildes ----------
@@ -289,39 +352,6 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
     return { ok: true, izvele };
   }
 
-  // ---------- Statistika (vienkāršs kārtas reitings; nominācijas 10. posmā) ----------
-  async function kartasStatistika(kartaId) {
-    const { rows: [k] } = await pool.query(
-      `SELECT k.nr, k.spele_id, t.nosaukums AS tema,
-              (SELECT count(*)::int FROM kartas_jautajumi WHERE karta_id = k.id) AS jautajumi
-         FROM kartas k JOIN temas t ON t.id = k.tema_id WHERE k.id = $1`,
-      [kartaId],
-    );
-    const { rows } = await pool.query(
-      `SELECT d.id, d.vards,
-              coalesce(sum(a.punkti), 0)::int AS punkti,
-              count(a.id) FILTER (WHERE a.pareiza)::int AS pareizas,
-              count(a.id)::int AS atbildetas,
-              coalesce(sum(a.reakcija_ms), 0)::int AS kopejais_laiks_ms
-         FROM dalibnieki d
-         LEFT JOIN atbildes_speletaju a ON a.dalibnieks_id = d.id AND a.karta_id = $1
-        WHERE d.spele_id = $2
-        GROUP BY d.id`,
-      [kartaId, k.spele_id],
-    );
-    const reitings = sakartotReitingu(
-      rows.map((r) => ({
-        id: r.id,
-        vards: r.vards,
-        punkti: r.punkti,
-        pareizas: r.pareizas,
-        atbildetas: r.atbildetas,
-        kopejaisLaiksMs: r.kopejais_laiks_ms,
-      })),
-    );
-    return { kartaNr: k.nr, tema: k.tema, jautajumi: k.jautajumi, reitings };
-  }
-
   // ---------- Atgriešanās: ko nosūtīt tikko pievienotam savienojumam ----------
   async function pasreizejais(speleId, dalibnieksId = null) {
     const st = aktivas.get(speleId);
@@ -332,12 +362,18 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       return notikumi;
     }
     if (st) return [];
-    // Nav aktīvas kārtas: ja pēdējā kārta ir pabeigta, rādām tās rezultātus
-    const { rows: [pedeja] } = await pool.query(
-      'SELECT id, statuss FROM kartas WHERE spele_id = $1 ORDER BY nr DESC LIMIT 1',
+    const { rows: [info] } = await pool.query(
+      `SELECT s.statuss,
+              (SELECT k.statuss FROM kartas k WHERE k.spele_id = s.id ORDER BY k.nr DESC LIMIT 1) AS pedejas_kartas_statuss
+         FROM speles s WHERE s.id = $1`,
       [speleId],
     );
-    if (pedeja?.statuss === 'pabeigta') return [['statistika', await kartasStatistika(pedeja.id)]];
+    if (!info) return [];
+    // Spēle beigusies → gala rezultāti; pēc kārtas (kamēr nav atvērta nākamā balsošana) → kārtas rezultāti
+    if (info.statuss === 'beigusies') return [['statistika', await statistikasZina(speleId)]];
+    if (info.pedejas_kartas_statuss === 'pabeigta' && !balsosana.has(speleId)) {
+      return [['statistika', await statistikasZina(speleId)]];
+    }
     return [];
   }
 
@@ -346,5 +382,5 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
     aktivas.clear();
   }
 
-  return { sakt, atbildet, pasreizejais, irAktiva, apturetVisas };
+  return { sakt, atbildet, nakamaKarta, beigt, pasreizejais, irAktiva, balsosanaAtverta, apturetVisas };
 }

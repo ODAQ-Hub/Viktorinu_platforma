@@ -47,7 +47,10 @@ export async function palaistParluku({ izpildamais, ports = 9333, mape = '.' }) 
         await cdp('Network.setCookie', { name: nosaukums, value: vertiba, url });
       },
       async uznemt(fails) {
-        const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+        await cdp('Page.bringToFront'); // fona cilnei ekrānuzņēmums var neizdoties
+        const atb = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+        if (!atb.data) throw new Error(`Ekrānuzņēmums neizdevās: ${JSON.stringify(atb.error ?? atb)}`);
+        const { data } = atb;
         writeFileSync(path.join(mape, fails), Buffer.from(data, 'base64'));
         console.log('saglabāts', fails);
       },

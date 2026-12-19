@@ -1,0 +1,38 @@
+<%
+  // Parametri: dati = { jautajumi, reitings, nominacijas }
+  const sek = (ms) => ms == null ? '–' : `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
+  const vardi = (s) => s.map((x) => x.vards).join(', ');
+  const nom = [
+    ['SUPERMENS', 'visvairāk punktu', dati.nominacijas.supermens, (x) => `${x[0].punkti} p.`],
+    ['Ātrākais', 'mazākais vidējais laiks', dati.nominacijas.atrakais, (x) => `vid. ${sek(x[0].videjaisLaiksMs)}`],
+    ['Gudrākais', 'visvairāk pareizu', dati.nominacijas.gudrakais, (x) => `${x[0].pareizas} pareizi`],
+  ];
+%>
+<ul class="nominacijas">
+  <% nom.forEach(([nosaukums, apraksts, kas, vertiba]) => { %>
+    <li class="nominacija">
+      <span class="nominacijas-nosaukums"><%= nosaukums %></span>
+      <span class="blavs nominacijas-apraksts"><%= apraksts %></span>
+      <strong><%= kas.length ? `${vardi(kas)} (${vertiba(kas)})` : 'nav' %></strong>
+    </li>
+  <% }) %>
+</ul>
+<div class="tabulas-ietvars">
+  <table class="rezultatu-tabula">
+    <thead>
+      <tr><th>Vieta</th><th>Dalībnieks</th><th>Punkti</th><th>Pareizi</th><th>Vid. laiks</th></tr>
+    </thead>
+    <tbody>
+      <% dati.reitings.forEach((r) => { %>
+        <tr>
+          <td><%= r.vieta %>.</td>
+          <td><%= r.vards %></td>
+          <td><strong><%= r.punkti %></strong></td>
+          <td><%= r.pareizas %>/<%= dati.jautajumi %></td>
+          <td><%= sek(r.videjaisLaiksMs) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<p class="blavs maza-piezime">Vienādiem punktiem augstāk ir tas, kura kopējais reakcijas laiks ir mazāks. Ātrākajam jābūt atbildējušam vismaz uz pusi jautājumu.</p>

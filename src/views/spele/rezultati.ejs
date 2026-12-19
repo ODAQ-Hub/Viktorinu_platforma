@@ -1,0 +1,37 @@
+<%
+  const datums = (d) => new Date(d).toLocaleString('lv-LV', { timeZone: 'Europe/Riga', dateStyle: 'medium', timeStyle: 'short' });
+  const statusaNosaukums = { gaida: 'Vēl nav sākusies', notiek: 'Notiek', beigusies: 'Beigusies' };
+%>
+<%- include('../partials/galva') %>
+
+<section class="kartite">
+  <h1>Spēles rezultāti</h1>
+  <p class="birkas">
+    <span class="birka"><%= statusaNosaukums[stat.spele.statuss] %></span>
+    <% if (stat.spele.statuss === 'beigusies') { %><span class="birka">Kods <%= stat.spele.kods %></span><% } %>
+    <span class="birka"><%= datums(stat.spele.izveidota) %></span>
+    <span class="birka">Kārtas: <%= stat.kartas.length %></span>
+    <span class="birka">Taimeris: <%= stat.spele.taimeris_s %> s</span>
+  </p>
+  <% if (!stat.kartas.length) { %>
+    <p class="blavs">Šajā spēlē vēl nav nospēlēta neviena kārta.</p>
+  <% } %>
+</section>
+
+<% if (stat.kopejais && stat.kartas.length > 1) { %>
+  <section class="kartite">
+    <h2>Kopējais reitings</h2>
+    <p class="blavs"><%= stat.kartas.length %> kārtas, <%= stat.kopejais.jautajumi %> jautājumi</p>
+    <%- include('../partials/statistika-bloks', { dati: stat.kopejais }) %>
+  </section>
+<% } %>
+
+<% stat.kartas.forEach((k) => { %>
+  <section class="kartite">
+    <h2><%= k.nr %>. kārta: <%= k.tema %></h2>
+    <p class="blavs"><%= k.jautajumi %> jautājumi<%= k.statuss === 'notiek' ? ' · notiek' : '' %></p>
+    <%- include('../partials/statistika-bloks', { dati: k }) %>
+  </section>
+<% }) %>
+
+<%- include('../partials/kajene') %>

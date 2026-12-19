@@ -17,6 +17,18 @@ npm run dev              # http://localhost:3000
 npm test                 # automātiskie testi
 ```
 
+## Integrācijas pārbaudes
+
+Mapē `scripts/` ir pārbaudes ar īstiem Socket.IO klientiem. Tās **raksta datus**, tāpēc palaid tikai pret testa datubāzes zaru (piem., Neon zaru `testi`), ar pagaidu vadītāja paroli:
+
+```
+BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-telpa.mjs    # uzgaidāmā telpa
+BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-spele.mjs    # viena kārta (~2,5 min)
+BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-kartas.mjs   # kārtas, statistika (~3 min)
+```
+
+`scripts/ekrans-*.mjs` uzņem ekrānuzņēmumus ar headless Edge/Chrome (`EDGE=<ceļš uz pārlūku> MAPE=<mape>`).
+
 ## Vides mainīgie
 
 Skat. `.env.example`. Noslēpumi glabājas tikai vides mainīgajos, nevis kodā.

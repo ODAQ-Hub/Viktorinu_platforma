@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aprekinatPunktus, izveletiesTemu, sakartotReitingu, sajaukt } from '../src/spele/punkti.js';
+import { aprekinatNominacijas, aprekinatPunktus, kopejaisLaiks, izveletiesTemu, sakartotReitingu, sajaukt } from '../src/spele/punkti.js';
 
 test('punkti: P = round(500 + 500 * (1 - t/T)) pareizai atbildei', () => {
   const T = 15000;
@@ -52,4 +52,40 @@ test('sajaukšana saglabā visus elementus un nemaina oriģinālu', () => {
   const rezultats = sajaukt(sakotnejs, (n) => n - 1);
   assert.deepEqual([...rezultats].sort(), [1, 2, 3, 4]);
   assert.deepEqual(sakotnejs, [1, 2, 3, 4]);
+});
+
+const rinda = (id, vards, punkti, pareizas, atbildetas, laiks) => ({ id, vards, punkti, pareizas, atbildetas, atbilzuLaiksMs: laiks, kopejaisLaiksMs: laiks });
+
+test('nominācijas: SUPERMENS, Ātrākais (≥ puse atbildēta), Gudrākais', () => {
+  const reitings = sakartotReitingu([
+    rinda(1, 'Lācis', 4200, 5, 10, 60000), // vid. 6000 ms
+    rinda(2, 'Zibens', 3000, 4, 5, 5000), // vid. 1000 ms, atbildējis tieši pusi → kvalificējas
+    rinda(3, 'Pūce', 3900, 6, 10, 80000), // visvairāk pareizo
+    rinda(4, 'Ezītis', 900, 1, 4, 800), // vid. 200 ms, bet atbildējis < pusei → nekvalificējas
+  ]);
+  const n = aprekinatNominacijas(reitings, 10);
+  assert.deepEqual(n.supermens.map((x) => x.vards), ['Lācis']);
+  assert.deepEqual(n.atrakais.map((x) => [x.vards, x.videjaisLaiksMs]), [['Zibens', 1000]]);
+  assert.deepEqual(n.gudrakais.map((x) => [x.vards, x.pareizas]), [['Pūce', 6]]);
+});
+
+test('nominācijas: Gudrākais dalīts, tukšas, ja neviens neatbilst', () => {
+  const reitings = sakartotReitingu([rinda(1, 'Pūce', 1500, 3, 10, 50000), rinda(2, 'Lācis', 1200, 3, 10, 70000)]);
+  assert.deepEqual(aprekinatNominacijas(reitings, 10).gudrakais.map((x) => x.vards).sort(), ['Lācis', 'Pūce']);
+
+  const tuksi = sakartotReitingu([rinda(1, 'Pūce', 0, 0, 0, 0), rinda(2, 'Lācis', 0, 0, 2, 3000)]);
+  assert.deepEqual(aprekinatNominacijas(tuksi, 10), { supermens: [], atrakais: [], gudrakais: [] });
+});
+
+test('reitinga laiks: neatbildēts jautājums = viss taimeris, tāpēc neatbildēšana nedod priekšroku', () => {
+  const T = 10000;
+  const neatbildeja = { atbilzuLaiksMs: 0, atbildetas: 0 };
+  const kludijas = { atbilzuLaiksMs: 30000, atbildetas: 10 }; // 10 nepareizas atbildes pa 3 s
+  assert.equal(kopejaisLaiks(neatbildeja, 10, T), 100000);
+  assert.equal(kopejaisLaiks(kludijas, 10, T), 30000);
+  const r = sakartotReitingu([
+    { id: 1, vards: 'Klusā', punkti: 0, kopejaisLaiksMs: kopejaisLaiks(neatbildeja, 10, T) },
+    { id: 2, vards: 'Mēģinātāja', punkti: 0, kopejaisLaiksMs: kopejaisLaiks(kludijas, 10, T) },
+  ]);
+  assert.deepEqual(r.map((x) => x.vards), ['Mēģinātāja', 'Klusā']);
 });

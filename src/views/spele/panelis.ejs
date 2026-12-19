@@ -34,7 +34,10 @@
       <div class="neizskirts-pogas" data-neizskirts-pogas></div>
     </div>
     <button class="poga poga-galvena poga-liela" type="button" data-sakt>Sākt kārtu</button>
+    <button class="poga poga-galvena poga-liela" type="button" data-nakama hidden>Nākamā kārta</button>
+    <button class="poga poga-bistama" type="button" data-beigt hidden>Beigt spēli</button>
   </div>
+  <p class="pazinojums-ok" data-beigusies hidden>Spēle ir beigusies. <a href="/speles/<%= spele.id %>">Skatīt rezultātus</a></p>
 
   <h3>Dalībnieki: <span data-skaits>0</span> / <span data-max>15</span></h3>
   <ul class="dalibnieku-saraksts" data-dalibnieki></ul>
@@ -55,8 +58,15 @@
   <ol class="reitings" data-j-punkti></ol>
 </section>
 
+<section class="kartite" data-s-kopejais hidden>
+  <h2>Kopējais reitings</h2>
+  <ul class="nominacijas" data-k-nominacijas></ul>
+  <ol class="reitings" data-k-reitings></ol>
+</section>
+
 <section class="kartite" data-statistika hidden>
   <h2><span data-s-nr></span>. kārtas rezultāti: <span data-s-tema></span></h2>
+  <ul class="nominacijas" data-s-nominacijas></ul>
   <ol class="reitings" data-s-reitings></ol>
 </section>
 
@@ -76,5 +86,6 @@
 </form>
 
 <script src="/socket.io/socket.io.js" defer></script>
+<script src="/js/statistika.js" defer></script>
 <script src="/js/panelis.js" defer></script>
 <%- include('../partials/kajene') %>

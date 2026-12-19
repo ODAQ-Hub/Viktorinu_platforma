@@ -151,11 +151,11 @@ const telpaPec = new Promise((ok) => {
 const stat = await nakamais(A.s, 'statistika', 8000);
 const kopejais = Date.now() - sakums;
 parbaude(`kārta ilga ~${JAUTAJUMI} × ${T_S + 3.3} s`, Math.abs(kopejais - JAUTAJUMI * (T_S * 1000 + 3300)) < 4000, `${kopejais} ms`);
-const ra = stat.reitings.find((x) => x.id === A.id);
-const rc = stat.reitings.find((x) => x.id === C.id);
-parbaude('statistika (no datubāzes) sakrīt ar punktiem atmiņā', ra.punkti === iepriekshPunkti.get(A.id) && stat.reitings.find((x) => x.id === B.id).punkti === iepriekshPunkti.get(B.id));
+const ra = stat.karta.reitings.find((x) => x.id === A.id);
+const rc = stat.karta.reitings.find((x) => x.id === C.id);
+parbaude('statistika (no datubāzes) sakrīt ar punktiem atmiņā', ra.punkti === iepriekshPunkti.get(A.id) && stat.karta.reitings.find((x) => x.id === B.id).punkti === iepriekshPunkti.get(B.id));
 parbaude('neatbildējušajam 0 punkti un 0 atbildes', rc.punkti === 0 && rc.atbildetas === 0);
-parbaude('reitings sakārtots pēc punktiem', stat.reitings.every((x, i, arr) => i === 0 || arr[i - 1].punkti >= x.punkti), stat.reitings.map((x) => `${x.vieta}. ${x.vards} ${x.punkti}`).join(', '));
+parbaude('reitings sakārtots pēc punktiem', stat.karta.reitings.every((x, i, arr) => i === 0 || arr[i - 1].punkti >= x.punkti), stat.karta.reitings.map((x) => `${x.vieta}. ${x.vards} ${x.punkti}`).join(', '));
 
 const telpa = await telpaPec;
 parbaude('pēc kārtas: nākamā kārta 2, nekas nenotiek, tēma nospēlēta',
@@ -165,8 +165,9 @@ parbaude('pēc kārtas: nākamā kārta 2, nekas nenotiek, tēma nospēlēta',
 const D = await savienot();
 const statD = nakamais(D, 'statistika');
 await emit(D, 'pievienoties', { dalibnieksId: C.id, zetons: C.zetons });
-parbaude('atgriežoties pēc kārtas redz rezultātus', (await statD).kartaNr === 1);
+parbaude('atgriežoties pēc kārtas redz rezultātus', (await statD).karta.nr === 1);
 
+await emit(V, 'beigt', { speleId }); // testa zarā neatstājam atvērtu spēli
 for (const s of [V, A.s, B.s, C.s, D]) s.close();
 console.log(kluduSkaits ? `\n${kluduSkaits} pārbaudes NEIZDEVĀS` : '\nVisas pārbaudes izdevās');
 console.log(`SPELE_ID=${speleId} KODS=${kods}`);
