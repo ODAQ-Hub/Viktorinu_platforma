@@ -7,18 +7,18 @@ if (!process.env.DATABASE_URL) {
 
 // Neon adresē ir sslmode=require. pg 8 to jau tagad uztver kā verify-full (sertifikāta
 // pārbaude), bet pg 9 to padarīs vājāku. Norādām verify-full skaidri, lai drošība nemainītos.
-function arStinguSsl(adrese) {
+export function arStinguSsl(adrese, nosaukums = 'DATABASE_URL') {
   let url;
   try {
     url = new URL(adrese.trim());
   } catch {
     // Adresi pašu neizdrukājam, jo tajā ir parole
     throw new Error(
-      'DATABASE_URL nav derīga adrese. Tai jāsākas ar postgresql:// un jābūt bez pēdiņām un bez "DATABASE_URL=" priekšā.',
+      `${nosaukums} nav derīga adrese. Tai jāsākas ar postgresql:// un jābūt bez pēdiņām un bez "${nosaukums}=" priekšā.`,
     );
   }
   if (!['postgres:', 'postgresql:'].includes(url.protocol)) {
-    throw new Error('DATABASE_URL jāsākas ar postgresql:// (pašlaik ir cits protokols).');
+    throw new Error(`${nosaukums} jāsākas ar postgresql:// (pašlaik ir cits protokols).`);
   }
   if (['require', 'prefer', 'verify-ca'].includes(url.searchParams.get('sslmode'))) {
     url.searchParams.set('sslmode', 'verify-full');

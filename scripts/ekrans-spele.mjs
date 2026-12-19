@@ -76,5 +76,10 @@ await D.uznemt('spele-7-rezultati.png');
 await V.uznemt('spele-8-panelis-rezultati.png');
 
 parluks.aizvert();
+// Testa zarā neatstājam atvērtu spēli
+const beidzejs = io(BAZE, { transports: ['websocket'], extraHeaders: { cookie: sikdatne } });
+await new Promise((ok) => beidzejs.once('connect', ok));
+await emit(beidzejs, 'beigt', { speleId: Number(speleId) });
+beidzejs.close();
 for (const s of roboti) s.close();
 process.exit(0);

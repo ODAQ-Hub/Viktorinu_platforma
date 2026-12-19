@@ -25,6 +25,7 @@ Mapē `scripts/` ir pārbaudes ar īstiem Socket.IO klientiem. Tās **raksta dat
 BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-telpa.mjs    # uzgaidāmā telpa
 BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-spele.mjs    # viena kārta (~2,5 min)
 BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-kartas.mjs   # kārtas, statistika (~3 min)
+BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-mcp.mjs      # MCP rīki (vajag DATABASE_URL_READONLY)
 ```
 
 `scripts/ekrans-*.mjs` uzņem ekrānuzņēmumus ar headless Edge/Chrome (`EDGE=<ceļš uz pārlūku> MAPE=<mape>`).
@@ -49,6 +50,30 @@ npm run db:seed      # IZDZĒŠ visus datus un ieraksta sākumdatus (src/db/seed
 ```
 
 Sākumdati: 4 tēmas × 12 jautājumi ar 4 atbildēm un viena nospēlēta demo spēle (kods 482913, 6 izdomāti dalībnieki).
+
+## MCP serveris (Claude)
+
+Adrese: **https://viktorinu-platforma.onrender.com/mcp** (Streamable HTTP, bez pieteikšanās). Visi rīki **tikai lasa** un izmanto `DATABASE_URL_READONLY`: datubāzes lietotājam `viktorina_lasitajs` ir tikai `SELECT` tiesības un noklusējumā tikai lasīšanas transakcijas.
+
+| Rīks | Ko atgriež |
+|---|---|
+| `temu_saraksts` | tēmas (ar meklēšanu), jautājumu skaits, cik reizes spēlēta |
+| `temas_jautajumi` | tēmas jautājumi ar 4 atbildēm un pareizo (pēc id vai nosaukuma, var atlasīt pēc grūtības) |
+| `viktorinas_rezultati` | spēles kārtu un kopējais reitings ar nominācijām pēc koda vai datuma |
+| `dalibnieka_statistika` | dalībnieka spēles, punkti, vieta, pareizo īpatsvars, vidējais laiks |
+| `grutakie_jautajumi` | jautājumi ar zemāko pareizo atbilžu īpatsvaru |
+
+Pareizās atbildes netiek rādītas tēmām, kas iekļautas vēl nebeigtā spēlē, un nebeigušās spēles kods netiek izpausts.
+
+Pieslēgšana: **Claude.ai** → Settings → Connectors → Add custom connector → ievadi adresi. **Claude Code**: `claude mcp add --transport http viktorina https://viktorinu-platforma.onrender.com/mcp`.
+
+Tikai lasīšanas lietotāja izveide (vienreiz katrā datubāzes zarā; jauno paroli ieraksta norādītajā env failā, uz ekrāna to nedrukā):
+
+```
+npm run db:lasitajs -- --env .env
+```
+
+Pēc tam `DATABASE_URL_READONLY` vērtību (bez pēdiņām) ievadi arī Render panelī.
 
 ## Publicēšana (Render)
 

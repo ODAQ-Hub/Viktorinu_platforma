@@ -6,6 +6,7 @@ import { palaistParluku } from './parluks.mjs';
 
 const { BAZE = 'http://localhost:3124', PAROLE, EDGE, MAPE = '.' } = process.env;
 if (!PAROLE || !EDGE) throw new Error('Norādi PAROLE un EDGE.');
+const emit = (s, n, d) => new Promise((ok) => s.emit(n, d, ok));
 const gaidit = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Vadītājs: pieteikšanās un spēle
@@ -68,5 +69,10 @@ await atvert(`${BAZE}/vaditajs/speles`);
 await uznemt('telpa-6-speles-dators.png');
 
 parluks.aizvert();
+// Testa zarā neatstājam atvērtu spēli
+const beidzejs = io(BAZE, { transports: ['websocket'], extraHeaders: { cookie: sikdatne } });
+await new Promise((ok) => beidzejs.once('connect', ok));
+await emit(beidzejs, 'beigt', { speleId: Number(speleId) });
+beidzejs.close();
 for (const s of klienti) s.close();
 process.exit(0);

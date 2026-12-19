@@ -10,6 +10,7 @@ import { miRouter } from './routes/mi.js';
 import { ieejaRouter, noteiktVaditaju, pieprasitVaditaju } from './routes/ieeja.js';
 import { spelesRouter } from './routes/speles.js';
 import { izveidotSocketServeri } from './spele/socket.js';
+import { mcpRouter } from './mcp/serveris.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORTS = Number(process.env.PORT) || 3000;
@@ -47,6 +48,9 @@ app.use('/vaditajs', pieprasitVaditaju); // visas pārējās /vaditajs lapas tik
 app.use(vaditajsRouter);
 app.use(miRouter);
 app.use(spelesRouter);
+
+// MCP serveris Claude: tikai lasīšanas rīki (sk. src/mcp/serveris.js)
+app.use(mcpRouter);
 
 // Render veselības pārbaude: serveris un datubāze
 app.get('/veseliba', async (req, res) => {

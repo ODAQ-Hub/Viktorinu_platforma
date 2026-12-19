@@ -171,6 +171,7 @@ for (let i = 0; i < 42; i++) {
 }
 parbaude('pēc 40 nepareiziem kodiem: bloķēts', !pedeja.ok && pedeja.kluda.includes('Pārāk daudz nepareizu kodu'), pedeja.kluda);
 
+await emit(vaditajs, 'beigt', { speleId }); // testa zarā neatstājam atvērtu spēli
 for (const s of [vaditajs, svesais, A2, B, C, D, ...citi]) s.close();
 console.log(kluduSkaits ? `\n${kluduSkaits} pārbaudes NEIZDEVĀS` : '\nVisas pārbaudes izdevās');
 console.log(`SPELE_ID=${speleId} KODS=${kods}`);

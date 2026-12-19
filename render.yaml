@@ -1,4 +1,4 @@
-# Render Blueprint: viens Web Service ar Express + (vēlāk) Socket.IO un /mcp.
+# Render Blueprint: viens Web Service ar Express + Socket.IO un MCP serveri /mcp.
 # Noslēpumu vērtības šeit NAV: `sync: false` nozīmē, ka Render tās prasa ievadīt paneļa formā.
 services:
   - type: web
@@ -17,6 +17,8 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_READONLY # MCP: lietotājs tikai ar SELECT (npm run db:lasitajs)
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
