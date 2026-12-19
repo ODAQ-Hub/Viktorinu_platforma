@@ -84,4 +84,9 @@ izveidotSocketServeri(httpServeris);
 
 httpServeris.listen(PORTS, () => {
   console.log(`Serveris darbojas: http://localhost:${PORTS}`);
+  // Diagnostika: tikai vai mainīgais ir iestatīts (jā/nē) un līdzīgu mainīgo NOSAUKUMI, nekad vērtības
+  const vides = ['DATABASE_URL', 'DATABASE_URL_READONLY', 'ANTHROPIC_API_KEY', 'VADITAJA_PAROLE', 'SESIJAS_ATSLEGA'];
+  console.log('Vides mainīgie:', vides.map((v) => `${v}=${process.env[v]?.trim() ? 'jā' : 'nē'}`).join(', '));
+  const lidzigi = Object.keys(process.env).filter((k) => /READ|DATABASE/i.test(k) && !vides.includes(k));
+  if (lidzigi.length) console.log('Līdzīgi nosaukumi (pārbaudi rakstību):', lidzigi.map((k) => JSON.stringify(k)).join(', '));
 });
