@@ -4,7 +4,7 @@ Tīmekļa lietotne, kurā vadītājs ar MI palīdzību sagatavo viktorīnas tēm
 
 Publicētā lapa: https://viktorinu-platforma.onrender.com
 
-Dokumentācija: [tehniskais apraksts](docs/TEHNISKAIS_APRAKSTS.md) · [lietotāja pamācība](docs/LIETOTAJA_PAMACIBA.md) · [uzvedņu žurnāls](uzvednes.md)
+Dokumentācija: [tehniskais apraksts](docs/TEHNISKAIS_APRAKSTS.md) · [lietotāja pamācība](docs/LIETOTAJA_PAMACIBA.md) · [uzvedņu žurnāls](uzvednes.md) · [MCP pārbaude](docs/MCP_PARBAUDE.md) · [prezentācija](docs/prezentacija.html) (atver pārlūkā, slaidus pārslēdz ar bultiņām)
 
 ## Tehnoloģijas
 
@@ -30,7 +30,7 @@ BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-kartas.mj
 BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-mcp.mjs      # MCP rīki (vajag DATABASE_URL_READONLY)
 ```
 
-`scripts/ekrans-*.mjs` uzņem ekrānuzņēmumus ar headless Edge/Chrome (`EDGE=<ceļš uz pārlūku> MAPE=<mape>`). Dokumentācijas attēlus `docs/ekranuznemumi/1.png…5.png` veido `scripts/ekrans-dokumentacija.mjs` (`MAPE=docs/ekranuznemumi`).
+`scripts/ekrans-*.mjs` uzņem ekrānuzņēmumus ar headless Edge/Chrome (`EDGE=<ceļš uz pārlūku> MAPE=<mape>`). Lietotnes attēlus pamācībai (`docs/ekranuznemumi/lietotne/`) veido `scripts/ekrans-dokumentacija.mjs`. MCP pārbaudes attēli `docs/ekranuznemumi/1.png…5.png` ir uzņemti Claude (sk. `docs/MCP_PARBAUDE.md`).
 
 ## Vides mainīgie
 

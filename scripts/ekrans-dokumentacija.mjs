@@ -1,5 +1,5 @@
-// 5 ekrānuzņēmumi dokumentācijai (docs/ekranuznemumi/1.png…5.png). Palaist pret TESTA datubāzi.
-//   BAZE=http://localhost:3124 PAROLE=<testa parole> EDGE=<msedge.exe> MAPE=docs/ekranuznemumi node scripts/ekrans-dokumentacija.mjs
+// 5 lietotnes ekrānuzņēmumi lietotāja pamācībai (docs/ekranuznemumi/lietotne/). Palaist pret TESTA datubāzi.
+//   BAZE=http://localhost:3124 PAROLE=<testa parole> EDGE=<msedge.exe> MAPE=docs/ekranuznemumi/lietotne node scripts/ekrans-dokumentacija.mjs
 // 1 tēmu bibliotēka ar meklēšanu (telefons) · 2 jautājuma forma ar datu pārbaudes paziņojumiem (telefons)
 // 3 uzgaidāmā telpa ar balsošanu (telefons) · 4 jautājums ar taimeri (telefons) · 5 vadītāja panelis ar kārtas statistiku (dators)
 import { io } from 'socket.io-client';
@@ -21,7 +21,7 @@ await D.izmers(390, 844, true);
 
 // 1. Tēmu bibliotēka ar meklēšanu (publiska)
 await D.atvert(`${BAZE}/temas?q=upe`);
-await D.uznemt('1.png');
+await D.uznemt('biblioteka.png');
 
 // 2. Jautājuma forma: vadītājs iesniedz nepilnīgu jautājumu → latviski kļūdu paziņojumi
 await D.sikdatne('vaditajs', sikdatnesVertiba, BAZE);
@@ -36,7 +36,7 @@ await D.izpildit(`(() => {
 })()`);
 await gaidit(1500);
 await D.izpildit('window.scrollTo(0, 0)');
-await D.uznemt('2.png');
+await D.uznemt('forma-kludas.png');
 // Dalībnieka lapā vadītāja sīkdatne nav vajadzīga
 await D.cdp('Network.clearBrowserCookies');
 
@@ -67,7 +67,7 @@ await D.izpildit(`document.querySelector('#vards').value='Zibens'; document.quer
 await gaidit(1500);
 await D.izpildit(`document.querySelectorAll('.balss-poga')[2].click()`);
 await gaidit(1000);
-await D.uznemt('3.png');
+await D.uznemt('uzgaidama-telpa.png');
 
 const V = await parluks.jaunaLapa();
 await V.sikdatne('vaditajs', sikdatnesVertiba, BAZE);
@@ -79,7 +79,7 @@ const pirmais = new Promise((ok) => verotajs.once('jautajums', ok));
 await V.izpildit(`document.querySelector('[data-sakt]').click()`);
 await pirmais;
 await gaidit(3000);
-await D.uznemt('4.png');
+await D.uznemt('jautajums.png');
 // Turpmākajos jautājumos dalībnieks atbild pēc ~2 s
 verotajs.on('jautajums', () => setTimeout(() => D.izpildit(`document.querySelectorAll('.atbilde-poga')[${Math.floor(Math.random() * 4)}]?.click()`), 2000));
 await D.izpildit(`document.querySelectorAll('.atbilde-poga')[0].click()`);
@@ -87,7 +87,7 @@ await D.izpildit(`document.querySelectorAll('.atbilde-poga')[0].click()`);
 // 5. Vadītāja panelis pēc kārtas: reitings un nominācijas
 await new Promise((ok) => verotajs.once('statistika', ok));
 await gaidit(1500);
-await V.uznemt('5.png');
+await V.uznemt('panelis-statistika.png');
 
 parluks.aizvert();
 // Testa zarā neatstājam nebeigtu spēli

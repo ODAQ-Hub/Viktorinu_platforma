@@ -180,7 +180,7 @@ Aizsardzība:
 Serveris (zod un datubāzes ierobežojumi) noraida un parāda latvisku paziņojumu, ja:
 - vārds īsāks par 3 vai garāks par 20 rakstzīmēm, vai jau aizņemts šajā spēlē;
 - kods nepareizs vai beidzies; spēlē jau 15 dalībnieki;
-- jautājumam nav tieši 4 atbilžu un 1 pareizās (sk. ekrānuzņēmumu 2);
+- jautājumam nav tieši 4 atbilžu un 1 pareizās (sk. `docs/ekranuznemumi/lietotne/forma-kludas.png`);
 - taimeris ārpus 10–20 s, jautājumu skaits ārpus 10–12, nav izvēlētas tieši 4 tēmas;
 - tēmā ir mazāk jautājumu nekā spēles jautājumu skaits.
 

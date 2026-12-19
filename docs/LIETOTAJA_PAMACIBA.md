@@ -18,14 +18,14 @@ Visi dati ir izdomāti. Spēlē ieteicams lietot segvārdu, nevis īsto vārdu.
 
 ### 2. Uzgaidāmā telpa un balsošana
 
-![Uzgaidāmā telpa](ekranuznemumi/3.png)
+![Uzgaidāmā telpa](ekranuznemumi/lietotne/uzgaidama-telpa.png)
 
 - Redzi sveicienu, īsu instrukciju un pārējos spēlētājus.
 - **Nobalso** par vienu no 4 tēmām, ko gribi spēlēt. Balsi vari mainīt, līdz vadītājs sāk kārtu. Spēlēs tēmu ar visvairāk balsīm.
 
 ### 3. Atbildi uz jautājumiem
 
-![Jautājums ar taimeri](ekranuznemumi/4.png)
+![Jautājums ar taimeri](ekranuznemumi/lietotne/jautajums.png)
 
 - Augšā redzams, cik sekundes atlicis, un josla.
 - Pieskaries vienai no 4 krāsainajām atbildēm. Atbildēt var **tikai vienu reizi**; parādīsies "TAVA IZVĒLE PIEŅEMTA".
@@ -55,13 +55,13 @@ Augšējā izvēlnē nospied **Vadītājs** un ievadi paroli. Pēc 5 nepareiziem
 
 ### 2. Tēmas un jautājumi
 
-![Tēmu bibliotēka](ekranuznemumi/1.png)
+![Tēmu bibliotēka](ekranuznemumi/lietotne/biblioteka.png)
 
 - **Tēmas** lapā vari meklēt pēc vārda (meklē arī jautājumu tekstos), kārtot un rādīt tikai spēlei gatavās tēmas (vismaz 10 jautājumi).
 - **+ Jauna tēma**: nosaukums (unikāls) un apraksts.
 - Tēmas lapā **+ Pievienot jautājumu**: jautājuma teksts, 4 atbildes, viena atzīmēta kā pareizā, grūtība un veids (teksts, teksts ar attēlu vai foto; attēlam vajag `https://` saiti). Pie katra jautājuma ir saite **Labot**.
 
-![Jautājuma forma ar kļūdu paziņojumiem](ekranuznemumi/2.png)
+![Jautājuma forma ar kļūdu paziņojumiem](ekranuznemumi/lietotne/forma-kludas.png)
 
 Ja kaut kas nav kārtībā (piem., nav aizpildītas visas 4 atbildes vai nav atzīmēta pareizā), forma netiek saglabāta un parāda, kas jāizlabo. Ievadītais teksts saglabājas.
 
@@ -83,7 +83,7 @@ MI var kļūdīties, tāpēc neko nesaglabā bez pārbaudes.
 
 ### 5. Spēles vadīšana
 
-![Vadītāja panelis pēc kārtas](ekranuznemumi/5.png)
+![Vadītāja panelis pēc kārtas](ekranuznemumi/lietotne/panelis-statistika.png)
 
 - Panelī redzams, kas pievienojies un kā balso, izmaiņas parādās uzreiz.
 - **Sākt kārtu**: sākas kārta ar tēmu, kurai visvairāk balsu. Ja ir neizšķirts, panelis piedāvā izvēlēties tēmu.

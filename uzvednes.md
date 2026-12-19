@@ -121,10 +121,20 @@ Katram posmam: galvenā uzvedne, ko MI izdarīja, un MI kļūdas (kas bija nepar
 
 **Uzvedne:** "sākam 12. posmu"
 
-**Rezultāts:** `docs/TEHNISKAIS_APRAKSTS.md` (arhitektūra, datu modelis, maršruti un Socket.IO notikumi, spēles gaita, punkti, MI, MCP, drošība, datu pārbaude, testēšana, ierobežojumi) un `docs/LIETOTAJA_PAMACIBA.md` (dalībniekam, vadītājam, Claude/MCP pieslēgšana, biežākās problēmas). 5 ekrānuzņēmumi `docs/ekranuznemumi/1.png…5.png` ar skriptu `scripts/ekrans-dokumentacija.mjs` pret testa zaru: tēmu bibliotēka ar meklēšanu, jautājuma forma ar latviskiem kļūdu paziņojumiem, uzgaidāmā telpa ar balsošanu, jautājums ar taimeri (telefona izmērā) un vadītāja panelis ar kārtas statistiku (datora izmērā). Pirms tam pārbaudīts publicētais MCP serveris: visi 5 rīki atbild ar produkcijas datiem.
+**Rezultāts:** `docs/TEHNISKAIS_APRAKSTS.md` (arhitektūra, datu modelis, maršruti un Socket.IO notikumi, spēles gaita, punkti, MI, MCP, drošība, datu pārbaude, testēšana, ierobežojumi) un `docs/LIETOTAJA_PAMACIBA.md` (dalībniekam, vadītājam, Claude/MCP pieslēgšana, biežākās problēmas). 5 lietotnes ekrānuzņēmumi (13. posmā pārvietoti uz `docs/ekranuznemumi/lietotne/`) ar skriptu `scripts/ekrans-dokumentacija.mjs` pret testa zaru: tēmu bibliotēka ar meklēšanu, jautājuma forma ar latviskiem kļūdu paziņojumiem, uzgaidāmā telpa ar balsošanu, jautājums ar taimeri (telefona izmērā) un vadītāja panelis ar kārtas statistiku (datora izmērā). Pirms tam pārbaudīts publicētais MCP serveris: visi 5 rīki atbild ar produkcijas datiem.
 
 **MI kļūdas:**
 - Publicētais `/mcp` vairākkārt atbildēja "nav iestatīts DATABASE_URL_READONLY", lai gan Render panelī mainīgais šķita ievadīts. MI vairākas reizes atkārtoja minējumus, nevis uzreiz piedāvāja veidu, kā to pārbaudīt. Izlabots: serveris startā žurnālā raksta katram vides mainīgajam tikai "jā/nē" (bez vērtības) un līdzīgi uzrakstītu mainīgo nosaukumus. Žurnāls parādīja `DATABASE_URL_READONLY=nē`, t.i., mainīgais nebija pievienots pašam servisam; pēc pareizas pievienošanas MCP strādāja.
 - Lietotājs palūdza parādīt tikai lasīšanas savienojuma virkni. MI to neizdrukāja sarunā (tā satur paroli un nonāktu sarunas žurnālā), bet nokopēja starpliktuvē, lai to varētu ielīmēt Render.
 - Ekrānuzņēmuma skripts jautājuma formas vietā iesniedza galvenes formu "Iziet" (selektors `form[method="post"]` atrada pirmo POST formu lapā), tāpēc 2. attēlā forma bija tukša un bez kļūdām. Pamanīju, apskatot attēlu; selektors nomainīts uz `form.kartite`.
 - Tehniskā apraksta pirmajā versijā MI rakstīja lietas, kuru kodā nav: "MI atkārtojumi tiek atmesti" (kods atmet tikai nederīgus jautājumus; atkārtošanu novērš uzvedne) un "vārdu limits" (ir tikai nepareizu kodu limits). Pamācībā pogu nosaukumi neatbilda lapām ("Saglabāt" pret "Saglabāt atzīmētos", "Sākt" pret "Sākt kārtu"). Pamanīju, salīdzinot apgalvojumus ar kodu un skatiem; izlabots.
+
+## 13. posms: Noslēgums
+
+**Uzvedne:** "jā, nosūti un sākam 13. posmu"
+
+**Rezultāts:** Prezentācija `docs/prezentacija.html` (10 slaidi: problēma, izskats, uzbūve, dati, MI, MCP rīki, drošība, darba gaita, secinājumi; pārslēgšana ar bultiņām, drukājama PDF). MCP pārbaudes plāns `docs/MCP_PARBAUDE.md` ar T2 jautājumiem un gaidāmajām atbildēm, kas nolasītas no publicētās lapas. Darba lapa ar aizpildītām T1–T3 tabulām (oriģinālā dokumenta kopija, formatējums saglabāts). Projekta arhīvs ar `git archive` no tā paša commit, kas ir GitHub.
+
+**MI kļūdas:**
+- `CLAUDE.md` bija rakstīts "V4 5 ekrānuzņēmumi", un 12. posmā MI uzņēma 5 **lietotnes** ekrānuzņēmumus kā `docs/ekranuznemumi/1.png…5.png`. Prasību dokumentā V4 ir **MCP pārbaudes** ekrānuzņēmumi Claude (pa vienam katrai T2 rindai: jautājums, izsauktais rīks, atbilde). Pamanīju, 13. posmā izlasot oriģinālās prasības (`Nosleguma_darba_prasibas.docx`), nevis tikai kopsavilkumu. Izlabots: lietotnes attēli pārvietoti uz `docs/ekranuznemumi/lietotne/` (izmantoti pamācībā un prezentācijā), bet `1.png…5.png` uzņemti Claude pēc `docs/MCP_PARBAUDE.md`.
+- Prezentācijas pirmajā versijā ekrānuzņēmumi slaidā bija dažādos izmēros (garākās lapas tika samazinātas vairāk), un arhitektūras shēmas rāmis izstiepās pa visu slaida augstumu. Pamanīju, apskatot katra slaida attēlu; izlabots ar vienādu platumu un `object-fit`.

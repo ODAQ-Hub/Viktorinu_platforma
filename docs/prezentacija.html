@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viktorīnu platforma: noslēguma darbs</title>
+<style>
+  :root { --zils: #4338ca; --teksts: #1e1b3a; --blavs: #5b5875; --fons: #f4f4fa; --karte: #fff; --robeza: #dcdcec; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1e1b3a; font-family: "Segoe UI", system-ui, sans-serif; color: var(--teksts); }
+  .slaids { display: none; width: 100vw; height: 100vh; padding: 5vh 6vw; background: var(--fons); overflow: hidden; }
+  .slaids.aktivs { display: flex; flex-direction: column; }
+  h1 { font-size: 3.2vw; margin: 0 0 2vh; color: var(--zils); }
+  h2 { font-size: 2.6vw; margin: 0 0 3vh; color: var(--zils); }
+  p, li, td, th { font-size: 1.55vw; line-height: 1.45; }
+  ul { margin: 0; padding-left: 1.4em; }
+  li { margin-bottom: 1.1vh; }
+  .blavs { color: var(--blavs); }
+  .divas { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3vw; flex: 1; min-height: 0; }
+  .attelu-rinda { display: flex; gap: 1.5vw; justify-content: center; align-items: flex-start; flex: 1; min-height: 0; }
+  .attelu-rinda img { width: 19vw; height: 64vh; object-fit: cover; object-position: top; border-radius: 1vw; box-shadow: 0 0.6vh 2vh #0002; }
+  .attels-liels { max-height: 70vh; max-width: 100%; border-radius: 0.8vw; box-shadow: 0 0.6vh 2vh #0002; }
+  table { border-collapse: collapse; width: 100%; background: var(--karte); }
+  th, td { text-align: left; padding: 0.8vh 1vw; border-bottom: 1px solid var(--robeza); vertical-align: top; }
+  th { background: #eceafd; }
+  code { font-family: Consolas, monospace; background: #eceafd; padding: 0 0.3em; border-radius: 0.3em; font-size: 0.95em; }
+  .divas > pre, .divas > .karte, .divas > table { align-self: start; }
+  pre { font-family: Consolas, monospace; font-size: 1.15vw; line-height: 1.35; background: var(--karte); border: 1px solid var(--robeza); border-radius: 0.8vw; padding: 2vh 1.5vw; margin: 0; }
+  .karte { background: var(--karte); border: 1px solid var(--robeza); border-radius: 0.8vw; padding: 2vh 1.5vw; }
+  .tituls { justify-content: center; align-items: flex-start; background: linear-gradient(135deg, #4338ca, #6d28d9); color: #fff; }
+  .tituls h1 { color: #fff; font-size: 5vw; }
+  .tituls p { font-size: 2vw; color: #e0dcff; margin: 0.6vh 0; }
+  .numurs { position: fixed; right: 2vw; bottom: 2vh; color: var(--blavs); font-size: 1.2vw; }
+  .izcelts { color: var(--zils); font-weight: 600; }
+  @media print {
+    @page { size: 297mm 167mm; margin: 0; }
+    html, body { background: #fff; }
+    .slaids { display: flex !important; flex-direction: column; width: 297mm; height: 167mm; page-break-after: always; }
+    .numurs { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<section class="slaids tituls">
+  <h1>Viktorīnu platforma</h1>
+  <p>Reāllaika viktorīna līdz 15 dalībniekiem, jautājumi ar MI palīdzību, dati arī Claude caur MCP</p>
+  <p style="margin-top:5vh">Ojārs Dubovs · Mākslīgā intelekta pamati, noslēguma darbs · 22.12.2026</p>
+  <p>viktorinu-platforma.onrender.com</p>
+</section>
+
+<section class="slaids">
+  <h2>1. Problēma</h2>
+  <div class="divas">
+    <ul>
+      <li>Viktorīnas vakaram vajag <span class="izcelts">daudz labu jautājumu</span>: to sagatavošana aizņem stundas.</li>
+      <li>Papīra lapās vai rokas pacelšanā <span class="izcelts">grūti godīgi noteikt</span>, kurš atbildēja pirmais un pareizi.</li>
+      <li>Punktu skaitīšana un statistika pēc kārtas ir lēna un kļūdaina.</li>
+      <li>Rezultātus pēc tam grūti atrast un analizēt: kuri jautājumi bija par grūtu?</li>
+    </ul>
+    <div class="karte">
+      <p><strong>Risinājums</strong></p>
+      <ul>
+        <li>Vadītājs ģenerē jautājumus ar Claude un pārskata melnrakstu.</li>
+        <li>Dalībnieki spēlē no saviem telefoniem ar kodu.</li>
+        <li>Serveris mēra laiku, skaita punktus, piešķir nominācijas.</li>
+        <li>Claude caur MCP atbild uz jautājumiem par datiem.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slaids">
+  <h2>2. Kā tas izskatās</h2>
+  <div class="attelu-rinda">
+    <img src="ekranuznemumi/lietotne/biblioteka.png" alt="Tēmu bibliotēka">
+    <img src="ekranuznemumi/lietotne/uzgaidama-telpa.png" alt="Uzgaidāmā telpa">
+    <img src="ekranuznemumi/lietotne/jautajums.png" alt="Jautājums">
+    <img src="ekranuznemumi/lietotne/forma-kludas.png" alt="Forma ar kļūdām">
+  </div>
+  <p class="blavs" style="text-align:center">Tēmu bibliotēka · uzgaidāmā telpa ar balsošanu · jautājums ar taimeri · forma ar datu pārbaudi</p>
+</section>
+
+<section class="slaids">
+  <h2>3. Uzbūve</h2>
+  <div class="divas">
+<pre>
+ Telefoni / dators          Claude
+   │ HTTP   │ Socket.IO       │ MCP (HTTP)
+   ▼        ▼                 ▼
+┌──── Node.js · Render Web Service ────┐
+│ Express + EJS lapas                  │
+│ Socket.IO: istaba katrai spēlei      │
+│ spēles dzinējs: servera taimeris     │
+│ MI ģenerēšana ──► Claude API         │
+│ /mcp: 5 tikai lasīšanas rīki         │
+└───────┬──────────────────────┬───────┘
+        │ īpašnieks            │ tikai SELECT
+        ▼                      ▼
+          Neon Postgres (viena datubāze)
+</pre>
+    <ul>
+      <li>Viens serveris: lapas, reāllaiks un MCP.</li>
+      <li><span class="izcelts">Pulkstenis tikai serverī</span>: reakcijas laiku nevar viltot.</li>
+      <li>Lapa un Claude lieto <span class="izcelts">tos pašus datus</span>.</li>
+      <li>Node.js, Express, Socket.IO, zod, <code>pg</code>, <code>@anthropic-ai/sdk</code>, <code>@modelcontextprotocol/sdk</code>.</li>
+      <li>Publicēšana: <code>git push</code> → Render automātiski.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slaids">
+  <h2>4. Dati</h2>
+  <div class="divas">
+    <table>
+      <tr><th>Tabula</th><th>Saite</th></tr>
+      <tr><td><code>temas</code> → <code>jautajumi</code> → <code>atbildes</code></td><td>1 : daudzi, CASCADE; tieši 4 atbildes, 1 pareizā</td></tr>
+      <tr><td><code>speles</code> → <code>speles_temas</code></td><td>4 tēmas spēlē</td></tr>
+      <tr><td><code>kartas</code> → <code>kartas_jautajumi</code></td><td>tēma RESTRICT: nospēlētu nevar izdzēst</td></tr>
+      <tr><td><code>dalibnieki</code>, <code>balsis</code></td><td>vārds unikāls spēlē</td></tr>
+      <tr><td><code>atbildes_speletaju</code></td><td>UNIQUE: atbildēt var vienreiz</td></tr>
+    </table>
+    <ul>
+      <li>10 tabulas, noteikumi arī datubāzē (CHECK, UNIQUE, ārējās atslēgas).</li>
+      <li>Sākumdati: 4 tēmas × 12 jautājumi + demo spēle ar 6 dalībniekiem.</li>
+      <li>Punkti: <code>500 + 500 × (1 − t/T)</code>.</li>
+      <li>Nominācijas: SUPERMENS, Ātrākais, Gudrākais.</li>
+      <li>Neon Postgres: dati saglabājas arī pēc servera pārstartēšanas.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slaids">
+  <h2>5. Jautājumi ar MI</h2>
+  <div class="divas">
+    <ul>
+      <li>Serveris izsauc Claude API (<code>claude-opus-5-5</code>) ar <span class="izcelts">JSON shēmu</span>: teksts, 4 atbildes, pareizās indekss, paskaidrojums.</li>
+      <li>Uzvedne: latviski, pārbaudāmi fakti, viena nepārprotami pareiza atbilde, neatkārtot esošos.</li>
+      <li>Pārbauda <code>stop_reason</code>, tad vēlreiz ar zod.</li>
+      <li>Vadītājs redz <span class="izcelts">melnrakstu</span>, labo un tikai tad saglabā (<code>avots = MI</code>).</li>
+      <li>Limits 20 izsaukumi stundā; atslēga tikai serverī.</li>
+    </ul>
+    <div class="karte">
+      <p><strong>Kāpēc melnraksts?</strong></p>
+      <p class="blavs">MI var kļūdīties faktos vai uzrakstīt divas pareizas atbildes. Atbildība par jautājumu paliek vadītājam.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slaids">
+  <h2>6. MCP rīki</h2>
+  <table>
+    <tr><th>Rīks</th><th>Atgriež</th><th>Piemērs</th></tr>
+    <tr><td><code>temu_saraksts</code></td><td>tēmas, jautājumu skaits, cik reizes spēlēta</td><td>"Kādas tēmas ir pieejamas?"</td></tr>
+    <tr><td><code>temas_jautajumi</code></td><td>jautājumi ar 4 atbildēm un pareizo</td><td>"Parādi Zinātnes jautājumus"</td></tr>
+    <tr><td><code>viktorinas_rezultati</code></td><td>reitings un nominācijas pēc koda vai datuma</td><td>"Kurš uzvarēja spēlē 482913?"</td></tr>
+    <tr><td><code>dalibnieka_statistika</code></td><td>dalībnieka punkti, vieta, pareizo %, laiks</td><td>"Kā veicās Pūcei?"</td></tr>
+    <tr><td><code>grutakie_jautajumi</code></td><td>zemākais pareizo atbilžu īpatsvars</td><td>"Kuri jautājumi ir par grūtu?"</td></tr>
+  </table>
+  <p class="blavs" style="margin-top:3vh">Katram rīkam latvisks apraksts "Lieto, kad…": pēc tā Claude izvēlas rīku. Ja nekas nav atrasts, rīks to pasaka un piedāvā līdzīgus variantus.</p>
+</section>
+
+<section class="slaids">
+  <h2>7. Drošība</h2>
+  <div class="divas">
+    <ul>
+      <li>Noslēpumi <span class="izcelts">tikai vides mainīgajos</span>; <code>.env</code> nav Git; pirms katra commit pārbauda <code>git diff --staged</code>.</li>
+      <li>Vadītājs: parole → parakstīta <code>httpOnly</code> sīkdatne; 5 mēģinājumi / 15 min.</li>
+      <li><span class="izcelts">Pareizā atbilde netiek sūtīta</span> uz pārlūku, kamēr taimeris nav beidzies.</li>
+      <li>Datu pārbaude serverī ar zod: latviski paziņojumi.</li>
+    </ul>
+    <div class="karte">
+      <p><strong>MCP tikai lasa: divi slāņi</strong></p>
+      <ul>
+        <li>DB lietotājs <code>viktorina_lasitajs</code> tikai ar <code>SELECT</code>.</li>
+        <li>Noklusējumā tikai lasīšanas transakcijas, vaicājums ≤ 5 s.</li>
+        <li>Spēles laikā tās tēmu pareizās atbildes Claude neredz.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slaids">
+  <h2>8. Darba gaita un MI kļūdas</h2>
+  <div class="divas">
+    <ul>
+      <li>13 posmi, katrs ar savu commit; pēc katra: palaists, pārbaudīts telefona un datora izmērā.</li>
+      <li>31 vienībtests + integrācijas pārbaudes ar īstiem Socket.IO un MCP klientiem testa datubāzes zarā.</li>
+      <li>Uzvedņu žurnālā pierakstītas MI kļūdas: kas, kā pamanīju, kā izlaboju.</li>
+    </ul>
+    <div class="karte">
+      <p><strong>Piemēri</strong></p>
+      <ul>
+        <li>Reitingā neatbildēšana bija izdevīgāka par nepareizu atbildi: pamanīts testā.</li>
+        <li>CSS <code>display:block</code> pārrakstīja <code>hidden</code>: pamanīts ekrānuzņēmumā.</li>
+        <li>MCP slēpa tikai pašreizējās tēmas atbildes, ne nākamo kārtu: pamanīts, pārdomājot draudus.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slaids">
+  <h2>9. Secinājumi</h2>
+  <ul>
+    <li>Izpildītas prasības O1–O7: skati, datubāze, datu pārbaude, MCP, publicēšana, Git, drošība.</li>
+    <li>MI aģents uzrakstīja lielāko daļu koda, bet <span class="izcelts">katrs rezultāts bija jāpārbauda</span>: testi un ekrānuzņēmumi atrada kļūdas kodā, kas izskatījās pareizs.</li>
+    <li>Vissvarīgākās bija skaidras prasības (<code>CLAUDE.md</code>) un darbs pa maziem posmiem.</li>
+    <li>Ierobežojumi: viens serveris (atmiņā spēles gaita), viens kopīgs vadītāja konts, bezmaksas serveris iemieg.</li>
+    <li>Tālāk: vadītāju konti, attēlu augšupielāde, vairāku serveru atbalsts (Redis).</li>
+  </ul>
+  <p class="blavs" style="margin-top:4vh">Lapa: viktorinu-platforma.onrender.com · MCP: viktorinu-platforma.onrender.com/mcp · Kods: GitHub ODAQ-Hub/Viktorinu_platforma</p>
+</section>
+
+<div class="numurs" id="numurs"></div>
+<script>
+  const slaidi = [...document.querySelectorAll('.slaids')];
+  let i = Math.max(0, Math.min(slaidi.length - 1, Number(location.hash.slice(1)) - 1 || 0));
+  function radit() {
+    slaidi.forEach((s, n) => s.classList.toggle('aktivs', n === i));
+    document.getElementById('numurs').textContent = `${i + 1} / ${slaidi.length}`;
+    history.replaceState(null, '', `#${i + 1}`);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) i = Math.min(slaidi.length - 1, i + 1);
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) i = Math.max(0, i - 1);
+    else return;
+    e.preventDefault();
+    radit();
+  });
+  document.addEventListener('click', (e) => { i = e.clientX > innerWidth / 3 ? Math.min(slaidi.length - 1, i + 1) : Math.max(0, i - 1); radit(); });
+  radit();
+</script>
+</body>
+</html>
