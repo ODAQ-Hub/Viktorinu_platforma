@@ -1,21 +1,28 @@
-// Dalībnieka skats: pievienošanās ar kodu un vārdu, uzgaidāmā telpa un balsošana.
+// Dalībnieka skats: pievienošanās ar kodu un vārdu, uzgaidāmā telpa, balsošana, jautājumi un kārtas rezultāti.
 // Identitāte (id + parakstīts žetons) glabājas localStorage, lai pēc savienojuma
 // pārrāvuma vai lapas atjaunošanas dalībnieks atgrieztos spēlē ar to pašu vārdu.
+// Pulkstenis ir serverī: pārlūks tikai attēlo atlikušo laiku, ko atsūtījis serveris.
 (() => {
   const sakne = document.getElementById('dalibnieks');
   const $ = (sel) => sakne.querySelector(sel);
   const skati = {
     pievienoties: $('[data-skats="pievienoties"]'),
     telpa: $('[data-skats="telpa"]'),
+    jautajums: $('[data-skats="jautajums"]'),
+    statistika: $('[data-skats="statistika"]'),
   };
   const forma = $('[data-forma]');
   const kludasLauks = $('[data-kluda]');
   const savienojums = $('[data-savienojums]');
 
   const KRATUVES_ATSLEGA = 'viktorina:dalibnieks';
+  const BURTI = ['A', 'B', 'C', 'D'];
   let identitate = nolasitIdentitati();
   let manaBalss = null;
   let pedejaisStavoklis = null;
+  let skats = null;
+  let jautajums = null; // { nr, izvele, beigas (performance.now laiks) }
+  let laikaIntervals = null;
 
   function nolasitIdentitati() {
     try {
@@ -36,8 +43,10 @@
     }
   }
 
-  function radit(skats) {
-    for (const [nosaukums, el] of Object.entries(skati)) el.hidden = nosaukums !== skats;
+  function radit(jaunais) {
+    skats = jaunais;
+    for (const [nosaukums, el] of Object.entries(skati)) el.hidden = nosaukums !== jaunais;
+    if (jaunais !== 'jautajums') apturetLaiku();
   }
 
   function raditKludu(el, teksts) {
@@ -71,7 +80,8 @@
     $('[data-vards]').textContent = atb.dalibnieks.vards;
     $('[data-kods-teksts]').textContent = atb.kods;
     if (location.search !== `?kods=${atb.kods}`) history.replaceState(null, '', `/join?kods=${atb.kods}`);
-    radit('telpa');
+    // Ja notiek jautājums vai ir rezultāti, serveris tos atsūtīs uzreiz pēc šī
+    if (skats === 'pievienoties' || skats === null) radit('telpa');
     if (pedejaisStavoklis) zimetTelpu(pedejaisStavoklis);
   }
 
@@ -104,15 +114,23 @@
     );
   });
 
+  // ---------- Uzgaidāmā telpa ----------
   socket.on('telpa:atjaunota', (st) => {
     pedejaisStavoklis = st;
     zimetTelpu(st);
+    // Serveris pārstartējās kārtas laikā: jautājums vairs nenāks, kamēr vadītājs neturpina
+    if (st.kartaApturta && skats === 'jautajums') radit('telpa');
   });
 
   function zimetTelpu(st) {
     $('[data-taimeris]').textContent = st.spele.taimeris_s;
     $('[data-karta-nr]').textContent = st.kartaNr;
     $('[data-skaits]').textContent = st.dalibnieki.length;
+    const notiek = $('[data-notiek]');
+    notiek.hidden = !st.kartaNotiek;
+    notiek.textContent = st.kartaApturta
+      ? 'Kārta uz brīdi apturēta. Gaidi, kad vadītājs to turpinās.'
+      : 'Kārta jau notiek. Nākamais jautājums parādīsies automātiski.';
 
     const temas = $('[data-temas]');
     temas.replaceChildren(
@@ -121,6 +139,7 @@
         poga.type = 'button';
         poga.className = 'poga balss-poga' + (t.id === manaBalss ? ' izveleta' : '');
         poga.setAttribute('aria-pressed', String(t.id === manaBalss));
+        poga.disabled = st.kartaNotiek;
         const nosaukums = document.createElement('span');
         nosaukums.textContent = t.nosaukums;
         const balsis = document.createElement('span');
@@ -152,6 +171,151 @@
       if (pedejaisStavoklis) zimetTelpu(pedejaisStavoklis);
     });
   }
+
+  // ---------- Jautājums ----------
+  const atbilzuPogas = () => [...$('[data-j-atbildes]').children];
+  const statuss = $('[data-j-statuss]');
+
+  function apturetLaiku() {
+    clearInterval(laikaIntervals);
+    laikaIntervals = null;
+  }
+
+  function atjaunotLaiku() {
+    const atlikusi = Math.max(0, jautajums.beigas - performance.now());
+    $('[data-j-laiks]').textContent = `${Math.ceil(atlikusi / 1000)} s`;
+    $('[data-j-josla]').style.width = `${(atlikusi / jautajums.ilgums) * 100}%`;
+    if (atlikusi <= 0) {
+      apturetLaiku();
+      for (const p of atbilzuPogas()) p.disabled = true;
+      if (jautajums.izvele === null) statuss.textContent = 'Laiks beidzies. Gaidām pareizo atbildi…';
+    }
+  }
+
+  socket.on('jautajums', (j) => {
+    radit('jautajums');
+    jautajums = {
+      nr: j.nr,
+      izvele: j.tavaIzvele,
+      ilgums: j.taimeris_s * 1000,
+      beigas: performance.now() + j.atlikusiMs,
+    };
+    $('[data-j-tema]').textContent = j.tema;
+    $('[data-j-nr]').textContent = j.nr;
+    $('[data-j-kopa]').textContent = j.kopa;
+    $('[data-j-teksts]').textContent = j.teksts;
+    $('[data-j-skaits]').textContent = '';
+    const attels = $('[data-j-attels]');
+    attels.hidden = !j.attela_url;
+    if (j.attela_url) attels.src = j.attela_url;
+    else attels.removeAttribute('src');
+
+    const beidzies = j.atlikusiMs <= 0;
+    $('[data-j-atbildes]').replaceChildren(
+      ...j.atbildes.map((teksts, i) => {
+        const poga = document.createElement('button');
+        poga.type = 'button';
+        poga.className = `poga atbilde-poga atbilde-${i}`;
+        const burts = document.createElement('span');
+        burts.className = 'atbildes-burts';
+        burts.textContent = BURTI[i];
+        const t = document.createElement('span');
+        t.textContent = teksts;
+        poga.append(burts, t);
+        poga.disabled = j.tavaIzvele !== null || beidzies;
+        if (i === j.tavaIzvele) poga.classList.add('izveleta');
+        poga.addEventListener('click', () => atbildet(i));
+        return poga;
+      }),
+    );
+    statuss.className = 'jautajuma-statuss';
+    statuss.textContent = j.tavaIzvele !== null ? 'TAVA IZVĒLE PIEŅEMTA' : '';
+    if (j.tavaIzvele !== null) statuss.classList.add('pienemta');
+
+    apturetLaiku();
+    atjaunotLaiku();
+    if (!beidzies) laikaIntervals = setInterval(atjaunotLaiku, 100);
+  });
+
+  function atbildet(izvele) {
+    if (!jautajums || jautajums.izvele !== null) return;
+    jautajums.izvele = izvele; // uzreiz, lai dubultklikšķis nesūtītu otru atbildi
+    const pogas = atbilzuPogas();
+    for (const p of pogas) p.disabled = true;
+    pogas[izvele].classList.add('izveleta');
+    statuss.textContent = 'Sūta…';
+    const nr = jautajums.nr;
+    socket.emit('atbildet', { nr, izvele }, (atb) => {
+      if (!jautajums || jautajums.nr !== nr) return;
+      if (atb?.ok) {
+        statuss.textContent = 'TAVA IZVĒLE PIEŅEMTA';
+        statuss.classList.add('pienemta');
+        return;
+      }
+      statuss.textContent = atb?.kluda || 'Neizdevās nosūtīt atbildi.';
+      if (atb?.kluda?.includes('jau atbildēji')) return;
+      // Citas kļūdas (piem., savienojums): ļaujam mēģināt vēlreiz, ja laiks vēl ir
+      jautajums.izvele = null;
+      pogas[izvele].classList.remove('izveleta');
+      const irLaiks = jautajums.beigas - performance.now() > 0;
+      for (const p of pogas) p.disabled = !irLaiks;
+    });
+  }
+
+  socket.on('atbilzu_skaits', (s) => {
+    if (!jautajums || s.nr !== jautajums.nr) return;
+    $('[data-j-skaits]').textContent = `Atbildējuši: ${s.atbildejusi} no ${s.dalibnieki}`;
+  });
+
+  socket.on('pareiza_atbilde', (p) => {
+    if (!jautajums || p.nr !== jautajums.nr) return;
+    apturetLaiku();
+    $('[data-j-laiks]').textContent = '';
+    $('[data-j-josla]').style.width = '0%';
+    const mans = identitate ? p.rezultati[String(identitate.dalibnieksId)] : null;
+    const izvele = mans ? mans.izvele : jautajums.izvele;
+    atbilzuPogas().forEach((poga, i) => {
+      poga.disabled = true;
+      if (i === p.pareiza) poga.classList.add('pareiza');
+      else if (i === izvele) poga.classList.add('nepareiza');
+      else poga.classList.add('izbalejusi');
+    });
+    statuss.className = 'jautajuma-statuss';
+    const kopa = mans ? ` Kārtā kopā: ${mans.kopa} p.` : '';
+    if (izvele === null || izvele === undefined) {
+      statuss.textContent = `Tu neatbildēji: 0 punktu.${kopa}`;
+    } else if (mans?.pareiza) {
+      statuss.textContent = `Pareizi! +${mans.punkti} punkti.${kopa}`;
+      statuss.classList.add('pareizi');
+    } else {
+      statuss.textContent = `Nepareizi. Pareizā atbilde: ${p.pareizaTeksts}.${kopa}`;
+      statuss.classList.add('nepareizi');
+    }
+  });
+
+  // ---------- Kārtas rezultāti ----------
+  socket.on('statistika', (s) => {
+    radit('statistika');
+    jautajums = null;
+    $('[data-s-nr]').textContent = s.kartaNr;
+    $('[data-s-tema]').textContent = s.tema;
+    const mans = identitate ? s.reitings.find((r) => r.id === identitate.dalibnieksId) : null;
+    $('[data-s-mani]').textContent = mans
+      ? `Tev ${mans.punkti} punkti un ${mans.vieta}. vieta (${mans.pareizas} no ${s.jautajumi} pareizi).`
+      : '';
+    $('[data-s-reitings]').replaceChildren(
+      ...s.reitings.map((r) => {
+        const li = document.createElement('li');
+        if (mans && r.id === mans.id) li.classList.add('es');
+        const vards = document.createElement('span');
+        vards.textContent = r.vards;
+        const punkti = document.createElement('strong');
+        punkti.textContent = `${r.punkti} p.`;
+        li.append(vards, punkti);
+        return li;
+      }),
+    );
+  });
 
   radit(identitate ? 'telpa' : 'pievienoties');
   if (identitate) {

@@ -1,5 +1,6 @@
 // Socket.IO: katrai spēlei sava istaba `spele:<id>`.
-// Notikumi no klienta: pievienoties, balsot, vaditajs:skatit. No servera: telpa:atjaunota.
+// Notikumi no klienta: pievienoties, balsot, atbildet; vadītājam: vaditajs:skatit, sakt.
+// No servera: telpa:atjaunota, jautajums, atbilzu_skaits, pareiza_atbilde, statistika.
 import { Server } from 'socket.io';
 import { dalibniekaZetons, irDerigaSesija, irDersZetons, nolasitSikdatni } from '../drosiba/sesija.js';
 import { pievienosanasShema } from '../validacija/speles.js';
@@ -11,6 +12,7 @@ import {
   pievienotDalibnieku,
   telpasStavoklis,
 } from './telpa.js';
+import { izveidotDzineju } from './dzinejs.js';
 
 const istaba = (speleId) => `spele:${speleId}`;
 
@@ -77,7 +79,16 @@ export function izveidotSocketServeri(httpServeris) {
     if (!stavoklis) return;
     const online = tiessaiste.get(speleId) ?? new Map();
     stavoklis.dalibnieki = stavoklis.dalibnieki.map((d) => ({ ...d, tiessaiste: online.has(d.id) }));
+    // Kārta datubāzē "notiek", bet servera atmiņā tās nav (pārstartēšana) → vadītājs var turpināt
+    stavoklis.kartaApturta = stavoklis.kartaNotiek && !dzinejs.irAktiva(speleId);
     io.to(istaba(speleId)).emit('telpa:atjaunota', stavoklis);
+  }
+
+  const dzinejs = izveidotDzineju({ io, istaba, izsutitTelpu });
+
+  // Tikko pievienotam (vai atgriezušamies) savienojumam nosūta pašreizējo jautājumu vai rezultātus
+  async function nosutitPasreizejo(socket, speleId, dalibnieksId = null) {
+    for (const [notikums, dati] of await dzinejs.pasreizejais(speleId, dalibnieksId)) socket.emit(notikums, dati);
   }
 
   function atstatDalibnieku(socket) {
@@ -141,6 +152,7 @@ export function izveidotSocketServeri(httpServeris) {
         });
         if (ieprieksejaSpele && ieprieksejaSpele !== speleId) await izsutitTelpu(ieprieksejaSpele);
         await izsutitTelpu(speleId);
+        await nosutitPasreizejo(socket, speleId, dalibnieks.id);
       } catch (err) {
         if (!(err instanceof SpelesKluda)) console.error('pievienoties:', err);
         ack({
@@ -177,6 +189,35 @@ export function izveidotSocketServeri(httpServeris) {
       socket.join(istaba(speleId));
       ack({ ok: true });
       await izsutitTelpu(speleId);
+      await nosutitPasreizejo(socket, speleId);
+    });
+
+    // Vadītājs sāk kārtu (vai turpina pēc pārstartēšanas). Neizšķirta balsojuma gadījumā
+    // atbilde satur `neizskirts`, un vadītājs atkārto pieprasījumu ar izvēlēto temaId.
+    socket.on('sakt', async (dati, ack) => {
+      ack = drosaAtbilde(ack);
+      try {
+        if (!socket.data.vaditajs) throw new SpelesKluda('Vajag pieteikties kā vadītājam.');
+        const speleId = Number(dati?.speleId);
+        if (!Number.isSafeInteger(speleId)) throw new SpelesKluda('Spēle nav atrasta.');
+        const temaId = dati?.temaId == null ? null : Number(dati.temaId);
+        ack(await dzinejs.sakt(speleId, Number.isSafeInteger(temaId) ? temaId : null));
+      } catch (err) {
+        if (!(err instanceof SpelesKluda)) console.error('sakt:', err);
+        ack({ ok: false, kluda: err instanceof SpelesKluda ? err.message : 'Servera kļūda. Mēģini vēlreiz.' });
+      }
+    });
+
+    socket.on('atbildet', async (dati, ack) => {
+      ack = drosaAtbilde(ack);
+      const d = socket.data.dalibnieks;
+      try {
+        if (!d) throw new SpelesKluda('Vispirms pievienojies spēlei.');
+        ack(await dzinejs.atbildet(d.speleId, d.id, dati));
+      } catch (err) {
+        if (!(err instanceof SpelesKluda)) console.error('atbildet:', err);
+        ack({ ok: false, kluda: err instanceof SpelesKluda ? err.message : 'Servera kļūda. Mēģini vēlreiz.' });
+      }
     });
 
     socket.on('disconnect', async () => {
@@ -185,5 +226,5 @@ export function izveidotSocketServeri(httpServeris) {
     });
   });
 
-  return { io, izsutitTelpu };
+  return { io, izsutitTelpu, dzinejs };
 }

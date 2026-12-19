@@ -22,12 +22,42 @@
   <h2>Uzgaidāmā telpa</h2>
   <p class="savienojums" data-savienojums aria-live="polite">Savienojas…</p>
 
-  <h3>Balsojums par <span data-karta-nr>1</span>. kārtas tēmu</h3>
-  <ul class="balsu-saraksts" data-temas></ul>
+  <div data-balsojums>
+    <h3>Balsojums par <span data-karta-nr>1</span>. kārtas tēmu</h3>
+    <ul class="balsu-saraksts" data-temas></ul>
+  </div>
+
+  <div class="vadiba" data-vadiba hidden>
+    <div class="kludu-kopsavilkums" role="alert" data-sakt-kluda hidden></div>
+    <div class="neizskirts" data-neizskirts hidden>
+      <p><strong>Balsis sadalījās vienādi.</strong> Izvēlies, kuru tēmu spēlēt:</p>
+      <div class="neizskirts-pogas" data-neizskirts-pogas></div>
+    </div>
+    <button class="poga poga-galvena poga-liela" type="button" data-sakt>Sākt kārtu</button>
+  </div>
 
   <h3>Dalībnieki: <span data-skaits>0</span> / <span data-max>15</span></h3>
   <ul class="dalibnieku-saraksts" data-dalibnieki></ul>
   <p class="blavs" data-nav-dalibnieku>Vēl neviens nav pievienojies.</p>
+</section>
+
+<section class="kartite" data-spele-skats hidden>
+  <div class="jautajuma-galva">
+    <span><span data-j-karta></span>. kārta · <span data-j-tema></span> · <span data-j-nr></span>/<span data-j-kopa></span></span>
+    <span class="atlikusais-laiks" data-j-laiks></span>
+  </div>
+  <div class="laika-josla"><div data-j-josla></div></div>
+  <img class="jautajuma-attels" data-j-attels alt="" hidden>
+  <p class="jautajuma-teksts" data-j-teksts></p>
+  <ol class="panela-atbildes" data-j-atbildes></ol>
+  <p class="blavs" data-j-skaits></p>
+  <h3>Punkti šajā kārtā</h3>
+  <ol class="reitings" data-j-punkti></ol>
+</section>
+
+<section class="kartite" data-statistika hidden>
+  <h2><span data-s-nr></span>. kārtas rezultāti: <span data-s-tema></span></h2>
+  <ol class="reitings" data-s-reitings></ol>
 </section>
 
 <form class="kartite" method="post" action="/vaditajs/speles/<%= spele.id %>/derigums">

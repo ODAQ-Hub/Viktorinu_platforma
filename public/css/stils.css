@@ -567,3 +567,209 @@ h3 {
   font-size: 1.05rem;
   margin: 1rem 0 0.5rem;
 }
+
+/* ---------- Spēle: jautājums, taimeris, rezultāti ---------- */
+.centra {
+  text-align: center;
+}
+.jautajuma-galva {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--blavs);
+  font-weight: 600;
+}
+.atlikusais-laiks {
+  font-size: 1.5rem;
+  color: var(--teksts);
+  font-variant-numeric: tabular-nums;
+}
+.laika-josla {
+  height: 0.5rem;
+  margin: 0.5rem 0 1rem;
+  border-radius: 999px;
+  background: var(--robeza);
+  overflow: hidden;
+}
+.laika-josla > div {
+  width: 100%;
+  height: 100%;
+  background: var(--akcents);
+  transition: width 0.1s linear;
+}
+.jautajuma-teksts {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.jautajuma-attels {
+  display: block;
+  max-width: 100%;
+  max-height: 40vh;
+  margin: 0 auto 1rem;
+  border-radius: 8px;
+}
+.jautajuma-attels[hidden] {
+  display: none;
+}
+.atbilzu-pogas {
+  display: grid;
+  gap: 0.75rem;
+}
+.atbilde-poga {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  text-align: left;
+  font-size: 1.1rem;
+  color: #fff;
+  border-color: transparent;
+}
+.atbildes-burts {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.25);
+  font-weight: 700;
+}
+/* Krāsa + burts, lai atbildes atšķirtu arī krāsu neredzīgi */
+.atbilde-poga.atbilde-0 { background: #b42318; }
+.atbilde-poga.atbilde-1 { background: #1d4ed8; }
+.atbilde-poga.atbilde-2 { background: #a15c07; }
+.atbilde-poga.atbilde-3 { background: #15803d; }
+.atbilde-poga:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.atbilde-poga.izveleta {
+  opacity: 1;
+  outline: 4px solid var(--teksts);
+  outline-offset: 2px;
+}
+.atbilde-poga.pareiza {
+  opacity: 1;
+  background: #15803d;
+  outline: 4px solid #0b5d2a;
+}
+.atbilde-poga.pareiza::after {
+  content: '✓';
+  margin-left: auto;
+  font-size: 1.5rem;
+}
+.atbilde-poga.nepareiza {
+  opacity: 1;
+  background: #7f1d1d;
+}
+.atbilde-poga.nepareiza::after {
+  content: '✗';
+  margin-left: auto;
+  font-size: 1.5rem;
+}
+.atbilde-poga.izbalejusi {
+  opacity: 0.35;
+}
+.jautajuma-statuss {
+  min-height: 1.5rem;
+  margin: 1rem 0 0.25rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.jautajuma-statuss.pienemta {
+  color: var(--akcents);
+  letter-spacing: 0.03em;
+}
+.jautajuma-statuss.pareizi {
+  color: #15803d;
+}
+.jautajuma-statuss.nepareizi {
+  color: #b42318;
+}
+.mani-punkti {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.reitings {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  padding-left: 1.75rem;
+}
+.reitings li {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--robeza);
+  border-radius: 8px;
+  background: #fff;
+}
+.reitings li > span,
+.reitings li > small,
+.reitings li > strong {
+  vertical-align: middle;
+}
+.reitings li > strong {
+  float: right;
+}
+.reitings li > small {
+  margin-left: 0.5rem;
+}
+.reitings li.es {
+  outline: 2px solid var(--akcents);
+  font-weight: 700;
+}
+.panela-atbildes {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.panela-atbildes li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  color: #fff;
+}
+.panela-atbildes li.atbilde-0 { background: #b42318; }
+.panela-atbildes li.atbilde-1 { background: #1d4ed8; }
+.panela-atbildes li.atbilde-2 { background: #a15c07; }
+.panela-atbildes li.atbilde-3 { background: #15803d; }
+.panela-atbildes li strong {
+  margin-left: auto;
+}
+.panela-atbildes li.pareiza {
+  background: #15803d;
+  outline: 4px solid #0b5d2a;
+}
+.panela-atbildes li.izbalejusi {
+  opacity: 0.35;
+}
+.vadiba {
+  margin: 1rem 0;
+}
+.poga-liela {
+  min-height: 3.5rem;
+  font-size: 1.15rem;
+}
+.neizskirts {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: #fdecc8;
+}
+.neizskirts-pogas {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (min-width: 40rem) {
+  .atbilzu-pogas {
+    grid-template-columns: 1fr 1fr;
+  }
+}

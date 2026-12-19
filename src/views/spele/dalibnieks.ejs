@@ -1,6 +1,7 @@
 <%- include('../partials/galva') %>
 
 <div id="dalibnieks" data-kods="<%= kods %>">
+  <p class="savienojums savienojums-virs" data-savienojums aria-live="polite"></p>
 
   <!-- 1. Pievienošanās -->
   <section class="kartite" data-skats="pievienoties">
@@ -26,7 +27,7 @@
   <section data-skats="telpa" hidden>
     <div class="kartite">
       <h1>Sveiks, <span data-vards></span>!</h1>
-      <p class="savienojums" data-savienojums aria-live="polite"></p>
+      <p class="savienojums bridinajums" data-notiek hidden>Kārta jau notiek. Nākamais jautājums parādīsies automātiski.</p>
       <p>Tu esi spēlē <strong data-kods-teksts></strong>. Gaidām, kad vadītājs sāks.</p>
       <ul class="instrukcija">
         <li>Uz katru jautājumu ir <strong data-taimeris>15</strong> sekundes un 4 atbilžu varianti.</li>
@@ -45,6 +46,33 @@
     <div class="kartite">
       <h2>Spēlētāji: <span data-skaits>0</span></h2>
       <ul class="dalibnieku-saraksts" data-dalibnieki></ul>
+    </div>
+  </section>
+
+  <!-- 3. Jautājums -->
+  <section data-skats="jautajums" hidden>
+    <div class="jautajuma-galva">
+      <span><span data-j-tema></span> · <span data-j-nr></span>/<span data-j-kopa></span></span>
+      <span class="atlikusais-laiks" data-j-laiks aria-live="off"></span>
+    </div>
+    <div class="laika-josla"><div data-j-josla></div></div>
+    <div class="kartite jautajuma-kartite">
+      <img class="jautajuma-attels" data-j-attels alt="" hidden>
+      <p class="jautajuma-teksts" data-j-teksts></p>
+    </div>
+    <div class="atbilzu-pogas" data-j-atbildes></div>
+    <p class="jautajuma-statuss" data-j-statuss role="status" aria-live="polite"></p>
+    <p class="blavs centra" data-j-skaits></p>
+  </section>
+
+  <!-- 4. Kārtas rezultāti -->
+  <section data-skats="statistika" hidden>
+    <div class="kartite">
+      <h1><span data-s-nr></span>. kārta beigusies</h1>
+      <p class="blavs">Tēma: <span data-s-tema></span></p>
+      <p class="mani-punkti" data-s-mani></p>
+      <ol class="reitings" data-s-reitings></ol>
+      <p class="blavs">Gaidi vadītāju.</p>
     </div>
   </section>
 </div>

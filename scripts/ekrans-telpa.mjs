@@ -1,11 +1,8 @@
 // Ekrānuzņēmumi uzgaidāmajai telpai (dalībnieks telefonā + vadītāja panelis).
 // Palaist pret TESTA datubāzi:
 //   BAZE=http://localhost:3124 PAROLE=<testa parole> EDGE=<msedge.exe> MAPE=<izvades mape> node scripts/ekrans-telpa.mjs
-import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { io } from 'socket.io-client';
+import { palaistParluku } from './parluks.mjs';
 
 const { BAZE = 'http://localhost:3124', PAROLE, EDGE, MAPE = '.' } = process.env;
 if (!PAROLE || !EDGE) throw new Error('Norādi PAROLE un EDGE.');
@@ -35,40 +32,8 @@ for (const [vards, tema] of [['Komēta', 3], ['Pūce', 3], ['Lācis', 1], ['Vāv
 klienti.at(-1).close(); // viens bezsaistē
 
 // Pārlūks
-const ports = 9333;
-const profils = mkdtempSync(path.join(tmpdir(), 'edge-'));
-const edge = spawn(EDGE, ['--headless=new', `--remote-debugging-port=${ports}`, `--user-data-dir=${profils}`, 'about:blank'], { stdio: 'ignore' });
-let lapa;
-for (let i = 0; i < 50 && !lapa; i++) {
-  await gaidit(200);
-  lapa = await fetch(`http://127.0.0.1:${ports}/json/list`).then((x) => x.json()).then((l) => l.find((t) => t.type === 'page')).catch(() => null);
-}
-const ws = new WebSocket(lapa.webSocketDebuggerUrl);
-await new Promise((ok) => ws.addEventListener('open', ok));
-let nr = 0;
-const gaida = new Map();
-ws.addEventListener('message', (e) => {
-  const z = JSON.parse(e.data);
-  if (z.id && gaida.has(z.id)) { gaida.get(z.id)(z); gaida.delete(z.id); }
-});
-const cdp = (method, params = {}) => new Promise((ok) => { const id = ++nr; gaida.set(id, ok); ws.send(JSON.stringify({ id, method, params })); });
-const izpildit = (expr) => cdp('Runtime.evaluate', { expression: expr, awaitPromise: true });
-
-async function izmers(platums, augstums, telefons) {
-  await cdp('Emulation.setDeviceMetricsOverride', { width: platums, height: augstums, deviceScaleFactor: telefons ? 2 : 1, mobile: telefons });
-}
-async function atvert(adrese) {
-  await cdp('Page.navigate', { url: adrese });
-  await gaidit(1500);
-}
-async function uznemt(fails) {
-  const { result } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-  writeFileSync(path.join(MAPE, fails), Buffer.from(result.data, 'base64'));
-  console.log('saglabāts', fails);
-}
-
-await cdp('Page.enable');
-await cdp('Runtime.enable');
+const parluks = await palaistParluku({ izpildamais: EDGE, mape: MAPE });
+const { izmers, atvert, izpildit, uznemt, sikdatne: iestatitSikdatni } = parluks.lapa;
 
 // 1. Pievienošanās telefonā
 await izmers(390, 844, true);
@@ -89,12 +54,11 @@ await uznemt('telpa-3-dalibnieks.png');
 
 // 4. Atjaunošana: identitāte no localStorage
 await atvert(`${BAZE}/join?kods=${kods}`);
-const { result: { result: v } } = await izpildit(`document.querySelector('[data-vards]').textContent + ' | balss: ' + (document.querySelector('.balss-poga.izveleta')?.firstChild.textContent ?? 'nav')`);
-console.log('pēc atjaunošanas:', v.value);
+const v = await izpildit(`document.querySelector('[data-vards]').textContent + ' | balss: ' + (document.querySelector('.balss-poga.izveleta')?.firstChild.textContent ?? 'nav')`);
+console.log('pēc atjaunošanas:', v);
 
 // 5. Vadītāja panelis telefonā un datorā
-await cdp('Network.enable');
-await cdp('Network.setCookie', { name: 'vaditajs', value: sikdatne.split('=').slice(1).join('='), url: BAZE });
+await iestatitSikdatni('vaditajs', sikdatne.split('=').slice(1).join('='), BAZE);
 await atvert(`${BAZE}/vaditajs/speles/${speleId}`);
 await uznemt('telpa-4-panelis-telefons.png');
 await izmers(1280, 900, false);
@@ -103,7 +67,6 @@ await uznemt('telpa-5-panelis-dators.png');
 await atvert(`${BAZE}/vaditajs/speles`);
 await uznemt('telpa-6-speles-dators.png');
 
-ws.close();
-edge.kill();
+parluks.aizvert();
 for (const s of klienti) s.close();
 process.exit(0);
