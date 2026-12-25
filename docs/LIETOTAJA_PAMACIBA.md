@@ -27,10 +27,11 @@ Visi dati ir izdomāti. Spēlē ieteicams lietot segvārdu, nevis īsto vārdu.
 
 ![Jautājums ar taimeri](ekranuznemumi/lietotne/jautajums.png)
 
+- Kārtas sākumā 2 sekundes redzams **"Gatavojies!"**, tad visiem reizē parādās pirmais jautājums.
 - Augšā redzams, cik sekundes atlicis, un josla.
 - Pieskaries vienai no 4 krāsainajām atbildēm. Atbildēt var **tikai vienu reizi**; parādīsies "TAVA IZVĒLE PIEŅEMTA".
-- Kad laiks beidzies, 3 sekundes redzama pareizā atbilde un tavs rezultāts, tad nāk nākamais jautājums.
-- **Punkti**: pareiza atbilde dod 500–1000 punktu: jo ātrāk, jo vairāk. Nepareiza vai neiesniegta: 0.
+- Kad laiks beidzies vai visi spēlētāji jau atbildējuši, 3 sekundes redzama pareizā atbilde un tavs rezultāts, tad nāk nākamais jautājums.
+- **Punkti**: pareiza atbilde dod 500–1000 punktu: jo ātrāk, jo vairāk. Nepareiza vai neiesniegta: 0. Ja pareizā atbilde parādās agrāk (visi atbildējuši), punkti tiek skaitīti tāpat kā parasti.
 
 ### 4. Rezultāti
 
@@ -65,6 +66,10 @@ Augšējā izvēlnē nospied **Vadītājs** un ievadi paroli. Pēc 5 nepareiziem
 
 - **Tēmas** lapā vari meklēt pēc vārda (meklē arī jautājumu tekstos), kārtot un rādīt tikai spēlei gatavās tēmas (vismaz 10 jautājumi).
 - **+ Jauna tēma**: nosaukums (unikāls) un apraksts.
+- Tēmas lapā **Dzēst** → atveras jautājums "Vai tiešām vēlies dzēst?" ar tēmas nosaukumu; **Atcelt** neko nemaina.
+  - Tēmu, kas nav bijusi nevienā spēlē, izdzēš kopā ar jautājumiem.
+  - Tēmu, kas ir vēl nebeigtā spēlē, dzēst nevar: vispirms beidz spēli.
+  - Tēmu, kas bijusi tikai beigušās spēlēs, paslēpj: to vairs neredz bibliotēkā, spēles izveidē un Claude, bet veco spēļu rezultāti saglabājas. Tās nosaukumu var izmantot jaunai tēmai.
 - Tēmas lapā **+ Pievienot jautājumu**: jautājuma teksts, 4 atbildes, viena atzīmēta kā pareizā, grūtība un veids (teksts, teksts ar attēlu vai foto; attēlam vajag `https://` saiti). Pie katra jautājuma ir saite **Labot**.
 
 ![Jautājuma forma ar kļūdu paziņojumiem](ekranuznemumi/lietotne/forma-kludas.png)
@@ -84,7 +89,7 @@ MI var kļūdīties, tāpēc neko nesaglabā bez pārbaudes.
 
 1. Izvēlnē **Spēles** → **Jauna spēle**.
 2. Atzīmē tieši **4 tēmas** (katrā jābūt vismaz tik jautājumiem, cik būs kārtā).
-3. Izvēlies **taimeri** (10–20 s uz jautājumu), **jautājumu skaitu kārtā** (10–12) un **koda derīgumu** (noklusējumā 3 h) un nospied **Izveidot spēli**.
+3. Izvēlies **taimeri** (5–20 s uz jautājumu, sākumā 15 s), **jautājumu skaitu kārtā** (10–12) un **koda derīgumu** (noklusējumā 3 h) un nospied **Izveidot spēli**.
 4. Atvērsies **vadītāja panelis** ar lielu spēles kodu un saiti. Parādi tos uz ekrāna vai projektora.
 
 ### 5. Spēles vadīšana
@@ -92,8 +97,8 @@ MI var kļūdīties, tāpēc neko nesaglabā bez pārbaudes.
 ![Vadītāja panelis pēc kārtas](ekranuznemumi/lietotne/panelis-statistika.png)
 
 - Panelī redzams, kas pievienojies un kā balso, izmaiņas parādās uzreiz.
-- **Sākt kārtu**: sākas kārta ar tēmu, kurai visvairāk balsu. Ja ir neizšķirts, panelis piedāvā izvēlēties tēmu.
-- Kārtas laikā redzi jautājumu, atlikušo laiku un cik jau atbildējuši. Jautājumi nāk automātiski.
+- **Sākt kārtu**: sākas kārta ar tēmu, kurai visvairāk balsu. Ja ir neizšķirts, panelis piedāvā izvēlēties tēmu. Visi 2 sekundes redz "Gatavojies!", tad nāk pirmais jautājums.
+- Kārtas laikā redzi jautājumu, atlikušo laiku un cik jau atbildējuši. Jautājumi nāk automātiski. Ja visi tiešsaistē esošie dalībnieki jau atbildējuši, pareizā atbilde parādās pēc pussekundes, negaidot taimeri.
 - Pēc kārtas: reitings un nominācijas. **Nākamā kārta** atver balsošanu par atlikušajām tēmām, tad atkal **Sākt kārtu**.
 - **Beigt spēli** beidz spēli jebkurā brīdī (arī kārtas vidū; neparādītie jautājumi neskaitās). Pēc 4. kārtas spēle beidzas pati.
 - **Mainīt koda derīgumu**: ja vakars ievelkas, pagarini kodu.
@@ -125,4 +130,5 @@ Claude datus var tikai lasīt, ne mainīt. Kamēr spēle nav beigusies, tās tē
 | "Vārds jau aizņemts" | Izvēlies citu vārdu (lielie un mazie burti neatšķiras) |
 | "Spēlē jau 15 dalībnieki" | Spēle ir pilna |
 | Nevar izveidot spēli | Izvēlētajā tēmā ir par maz jautājumu: pievieno vai ģenerē vēl |
+| "Tēmu nevar dzēst" | Tēma ir spēlē, kas vēl nav beigusies: panelī nospied **Beigt spēli** un mēģini vēlreiz |
 | MI ģenerēšana neizdodas | Mēģini vēlreiz pēc brīža; pārbaudi, vai nav sasniegts limits 20 reizes stundā |

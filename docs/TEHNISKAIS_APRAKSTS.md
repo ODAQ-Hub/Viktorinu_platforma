@@ -10,7 +10,7 @@ Tīmekļa lietotne viktorīnu vakariem. Vadītājs sagatavo tēmas ar jautājumi
 |---|---|
 | Ikviens | skatīt tēmu bibliotēku (meklēšana, kārtošana, atlase), tēmas jautājumus bez pareizajām atbildēm, beigušos spēļu rezultātus |
 | Dalībnieks | pievienoties spēlei ar 6 ciparu kodu, balsot par tēmu, atbildēt uz jautājumiem, redzēt statistiku |
-| Vadītājs (parole) | pievienot un labot tēmas un jautājumus, ģenerēt jautājumus ar MI, izveidot spēli, sākt kārtas, beigt spēli |
+| Vadītājs (parole) | pievienot, labot un dzēst tēmas un jautājumus, ģenerēt jautājumus ar MI, izveidot spēli, sākt kārtas, beigt spēli |
 | Claude (MCP) | tikai lasīt tēmas, jautājumus un rezultātus |
 
 ## 2. Arhitektūra
@@ -50,7 +50,7 @@ Lapas veido serveris (EJS); pārlūka JavaScript ir neliels un tikai spēles ska
 ```
 src/
   server.js           Express + Socket.IO + /mcp palaišana, drošības galvenes, /veseliba
-  db/                 pool.js (SSL), schema.sql, seed.sql, migrate.js,
+  db/                 pool.js (SSL), schema.sql, seed.sql, migrate.js, migracija-2026-12.sql,
                       lasitajs.js (tikai lasīšanas lietotāja izveide), lasitajsPool.js
   drosiba/sesija.js   parakstīta vadītāja sesija, paroles mēģinājumu limits
   routes/             temas.js, vaditajs.js, mi.js, speles.js, ieeja.js
@@ -69,18 +69,18 @@ scripts/              integrācijas pārbaudes un ekrānuzņēmumu skripti
 
 | Tabula | Galvenie lauki | Ierobežojumi |
 |---|---|---|
-| `temas` | nosaukums, apraksts, izveidota | nosaukums unikāls (arī neatkarīgi no reģistra), 2–100 rakstzīmes |
+| `temas` | nosaukums, apraksts, izveidota, dzesta_laiks | nosaukums 2–100 rakstzīmes, unikāls neatkarīgi no reģistra starp aktīvajām tēmām (daļējs indekss `WHERE dzesta_laiks IS NULL`); `dzesta_laiks` = paslēpta tēma |
 | `jautajumi` | tema_id, teksts, veids, attela_url, gruti, avots | → temas CASCADE; veids `teksts`/`teksts_attels`/`foto`; grūtība 1–3; avots `MI`/`manuali` |
 | `atbildes` | jautajums_id, teksts, ir_pareiza, seciba | → jautajumi CASCADE; seciba 1–4; unikāls indekss: viena pareizā atbilde |
-| `speles` | kods, statuss, taimeris_s, jautajumu_skaits, koda_deriguma_beigas | kods 6 cipari, unikāls; statuss `gaida`/`notiek`/`beigusies`; taimeris 10–20; jautājumi 10–12 |
+| `speles` | kods, statuss, taimeris_s, jautajumu_skaits, koda_deriguma_beigas | kods 6 cipari, unikāls; statuss `gaida`/`notiek`/`beigusies`; taimeris 5–20; jautājumi 10–12 |
 | `speles_temas` | spele_id, tema_id | 4 tēmas spēlē |
-| `kartas` | spele_id, tema_id, nr, statuss, sakums, beigas | nr 1–4; → temas RESTRICT (nospēlētu tēmu nevar izdzēst) |
+| `kartas` | spele_id, tema_id, nr, statuss, sakums, beigas | nr 1–4; → temas RESTRICT (nospēlētu tēmu neizdzēš, bet paslēpj) |
 | `kartas_jautajumi` | karta_id, jautajums_id, seciba, paradits_laiks | jautājumu secība un izsūtīšanas laiks |
 | `dalibnieki` | spele_id, vards, pievienojies | vārds 3–20 rakstzīmes, unikāls spēlē neatkarīgi no reģistra |
 | `balsis` | dalibnieks_id, karta_nr, tema_id | viena balss uz kārtu |
 | `atbildes_speletaju` | karta_id, dalibnieks_id, jautajums_id, atbilde_id, reakcija_ms, pareiza, punkti | UNIQUE(karta_id, dalibnieks_id, jautajums_id): atbildēt var vienreiz |
 
-Svarīgākie noteikumi ir arī datubāzē (CHECK, UNIQUE, ārējās atslēgas), ne tikai kodā. Sākumdati (`npm run db:seed`): 4 tēmas × 12 jautājumi ar 4 atbildēm un viena nospēlēta demo spēle (kods 482913, 6 izdomāti dalībnieki).
+Svarīgākie noteikumi ir arī datubāzē (CHECK, UNIQUE, ārējās atslēgas), ne tikai kodā. `schema.sql` veido tabulas tikai tad, ja to nav, tāpēc esošai datubāzei izmaiņas ir `src/db/migracija-2026-12.sql` (`npm run db:migracija`, drīkst palaist atkārtoti): taimera ierobežojums 5–20 un `temas.dzesta_laiks` ar jauno unikālo indeksu. Sākumdati (`npm run db:seed`): 4 tēmas × 12 jautājumi ar 4 atbildēm un viena nospēlēta demo spēle (kods 482913, 6 izdomāti dalībnieki).
 
 ## 6. Maršruti un notikumi
 
@@ -94,6 +94,7 @@ Svarīgākie noteikumi ir arī datubāzē (CHECK, UNIQUE, ārējās atslēgas), 
 | `GET /speles/:id` | spēles rezultāti (kods redzams tikai beigušai spēlei) | publiska |
 | `GET/POST /vaditajs/ieiet`, `POST /iziet` | pieteikšanās ar paroli, iziešana | publiska |
 | `/vaditajs/temas/…`, `/vaditajs/jautajumi/…` | tēmu un jautājumu formas | vadītājs |
+| `GET/POST /vaditajs/temas/:id/dzest` | tēmas dzēšanas apstiprinājums / dzēšana vai paslēpšana | vadītājs |
 | `/vaditajs/temas/:id/mi`, `…/mi/saglabat` | MI pieprasījums, melnraksts, saglabāšana | vadītājs |
 | `/vaditajs/speles`, `/vaditajs/speles/:id`, `…/derigums` | spēļu saraksts un izveide, vadītāja panelis, koda derīgums | vadītājs |
 | `POST /mcp` | MCP serveris | publiska, tikai lasīšana |
@@ -107,10 +108,11 @@ Svarīgākie noteikumi ir arī datubāzē (CHECK, UNIQUE, ārējās atslēgas), 
 | `telpa:atjaunota` | serveris → istaba | dalībnieki, tēmas ar balsīm, statuss |
 | `balsot` | dalībnieks → serveris | tēmas id (var mainīt līdz kārtas sākumam) |
 | `sakt`, `nakama_karta`, `beigt` | vadītājs → serveris | pārbauda vadītāja sesijas sīkdatni |
+| `gatavojies` | serveris → istaba | kārtas sākumā: kārtas nr, tēma, atlikušās pauzes ms (2 s pirms 1. jautājuma) |
 | `jautajums` | serveris → istaba | nr, teksts, 4 atbilžu teksti sajauktā secībā, taimeris. **Bez pareizās atbildes** |
 | `atbildet` | dalībnieks → serveris | jautājuma nr un izvēles indekss 0–3; atbilde: tikai "pieņemts" |
 | `atbilzu_skaits` | serveris → istaba | cik jau atbildējuši |
-| `pareiza_atbilde` | serveris → istaba | pēc taimera: pareizā, atbilžu sadalījums, katra dalībnieka rezultāts |
+| `pareiza_atbilde` | serveris → istaba | pēc taimera vai ~0,5 s pēc tam, kad atbildējuši visi tiešsaistē esošie: pareizā, atbilžu sadalījums, katra dalībnieka rezultāts |
 | `statistika` | serveris → istaba | kārtas reitings un nominācijas; spēles beigās arī kopējais |
 
 ## 7. Spēles gaita
@@ -121,17 +123,19 @@ gaida ──"Sākt"──► kārta notiek ──(10–12 jautājumi)──► k
    └────────────────────┴──────────── "Beigt spēli" ──────────┴──► beigusies (arī automātiski pēc 4. kārtas)
 ```
 
-1. Vadītājs izveido spēli: 4 tēmas, taimeris 10–20 s, 10–12 jautājumi, koda derīgums 1–24 h (noklusējumā 3 h).
+1. Vadītājs izveido spēli: 4 tēmas, taimeris 5–20 s (noklusējumā 15 s), 10–12 jautājumi, koda derīgums 1–24 h (noklusējumā 3 h).
 2. Dalībnieki pievienojas ar kodu un balso. "Sākt" izvēlas tēmu ar visvairāk balsīm; neizšķirtu izšķir vadītājs.
-3. Serveris izvēlas nejaušus tēmas jautājumus un sajauc atbilžu secību. **Pulkstenis ir tikai serverī**: jautājums tiek izsūtīts visiem, izsūtīšanas laiks tiek ierakstīts datubāzē, pēc T + 300 ms (tīkla aizture) serveris izsūta pareizo atbildi, 3 s to rāda un sūta nākamo jautājumu.
-4. Reakcijas laiks = servera saņemšanas laiks − izsūtīšanas laiks. Pārlūka pulkstenim nav nozīmes, tāpēc to nevar "pievilt".
-5. Ja savienojums pazūd, pārlūks atceras vārdu (`localStorage`) un Socket.IO pievienojas no jauna; serveris nosūta pašreizējo jautājumu vai statistiku.
+3. Serveris izvēlas nejaušus tēmas jautājumus un sajauc atbilžu secību. Visi 2 s redz **"Gatavojies!"** (notikums `gatavojies`, fāze `gatavojas`); tikai tad 1. jautājums tiek izsūtīts visiem vienlaikus. Pauze ir katras kārtas sākumā (arī pēc "Turpināt kārtu"), bet ne starp jautājumiem. Otrs "Sākt" klikšķis tiek noraidīts, jo kārta jau ir aktīva; "Beigt spēli" pauzē notīra taimeri, tāpēc jautājums netiek izsūtīts; kas pauzē atjauno savienojumu, saņem `gatavojies`.
+4. **Pulkstenis ir tikai serverī**: jautājums tiek izsūtīts visiem, izsūtīšanas laiks (`paradits_laiks`) tiek ierakstīts datubāzē, pēc T + 300 ms (tīkla aizture) serveris izsūta pareizo atbildi, 3 s to rāda un sūta nākamo jautājumu.
+5. **Ātrā pāreja**: ja visi tiešsaistē esošie dalībnieki (unikāli dalībnieki no `tiessaiste` kartes, nevis savienojumi; vadītājs neskaitās) jau atbildējuši, pareizā atbilde tiek izsūtīta ~0,5 s pēc pēdējās saglabātās atbildes. Pārbaude notiek pēc katras saglabātas atbildes un pēc atvienošanās; pēc 0,5 s nosacījumu pārbauda vēlreiz (kāds varēja pievienoties). Ja tiešsaistē nav neviena, gaida taimeri. Lai pareizā atbilde tiktu izsūtīta **tieši vienu reizi**, katram jautājumam ir sava zīme (`st.zime`), un fāze uz `pareiza` mainās sinhroni pirms jebkura `await`, tāpēc otrs izsaukums (taimeris vai ātrā pāreja) neko nedara, un vecs taimeris nevar ietekmēt nākamo jautājumu. Pirms izsūtīšanas serveris nogaida visas vēl nepabeigtās atbilžu saglabāšanas (`Promise.allSettled`), tāpēc rezultātos ir tikai datubāzē saglabātās atbildes.
+6. Reakcijas laiks = servera saņemšanas laiks − izsūtīšanas laiks. Pārlūka pulkstenim nav nozīmes, tāpēc to nevar "pievilt".
+7. Ja savienojums pazūd, pārlūks atceras vārdu (`localStorage`) un Socket.IO pievienojas no jauna; serveris nosūta pašreizējo jautājumu vai statistiku.
    Ja saglabātā spēle jau beigusies, serveris atbild `beigusies` un dalībnieku istabā nepievieno: pārlūks spēli aizmirst un rāda koda ievadi ar saiti uz rezultātiem. Gala statistikā ir pogas "Pievienoties jaunai spēlei" un "Iziet", kas dzēš spēli tikai pārlūkā (datubāzē rezultāti paliek statistikai un MCP).
-6. Ja serveris pārstartējas kārtas vidū, vadītājs nospiež "Sākt" un kārta turpinās no nākamā neparādītā jautājuma.
+8. Ja serveris pārstartējas kārtas vidū, vadītājs nospiež "Sākt" un kārta turpinās no nākamā neparādītā jautājuma.
 
 ## 8. Punkti un statistika
 
-- Pareiza atbilde: `P = round(500 + 500 × (1 − t/T))` (500–1000 punkti), kur t ir reakcijas laiks, T taimeris ms. Nepareiza vai neiesniegta: 0.
+- Pareiza atbilde: `P = round(500 + 500 × (1 − t/T))` (500–1000 punkti), kur t ir reakcijas laiks, T izvēlētais taimeris ms (arī tad, ja pareizā atbilde parādīta agrāk, jo visi atbildējuši). Nepareiza vai neiesniegta: 0.
 - **Reitings**: punktu summa; neizšķirta gadījumā mazāks kopējais laiks. Neatbildēts jautājums skaitās kā viss T, citādi neatbildēšana būtu izdevīga.
 - **SUPERMENS**: reitinga 1. vieta (ja punkti > 0).
 - **Ātrākais**: mazākais vidējais reakcijas laiks neatkarīgi no pareizuma; jābūt atbildētiem vismaz pusei jautājumu.
@@ -162,6 +166,7 @@ gaida ──"Sākt"──► kārta notiek ──(10–12 jautājumi)──► k
 Aizsardzība:
 - Rīki izmanto `DATABASE_URL_READONLY`: datubāzes lietotājs `viktorina_lasitajs` ar **tikai SELECT** tiesībām un `default_transaction_read_only = on`, vaicājuma limits 5 s. Skripts `npm run db:lasitajs` to izveido un pārbauda, ka INSERT/DELETE/CREATE tiek noraidīti pat skaidri atvērtā READ WRITE transakcijā.
 - Pareizās atbildes netiek rādītas tēmām, kas iekļautas vēl nebeigtā spēlē, un nebeigušās spēles kods netiek izpausts: caur Claude nevar noskaidrot atbildes spēles laikā.
+- Paslēptās (dzēstās) tēmas `temu_saraksts`, `temas_jautajumi` un `grutakie_jautajumi` nerāda; rezultātu rīki vecās spēles rāda kā līdz šim.
 - Limits 120 pieprasījumi minūtē no vienas IP adreses.
 
 ## 11. Drošība
@@ -170,7 +175,8 @@ Aizsardzība:
 |---|---|
 | Noslēpumi | tikai vides mainīgajos (`DATABASE_URL`, `DATABASE_URL_READONLY`, `ANTHROPIC_API_KEY`, `VADITAJA_PAROLE`, `SESIJAS_ATSLEGA`); `.env` ir `.gitignore`, repozitorijā tikai `.env.example`. Startā žurnālā redzams tikai "jā/nē", vai mainīgais iestatīts |
 | Vadītāja sesija | parole salīdzināta ar `timingSafeEqual`; HMAC parakstīta `httpOnly`, `SameSite=Strict`, `Secure` (https) sīkdatne, 12 h; 5 nepareizi mēģinājumi 15 min → bloķēšana. Visas `/vaditajs` lapas un Socket.IO vadītāja notikumi pārbauda sesiju |
-| Pareizā atbilde | `jautajums` notikums satur tikai atbilžu tekstus sajauktā secībā; pareizā tiek izsūtīta tikai pēc taimera. Atbildes apstiprinājums nesatur ne pareizību, ne punktus |
+| Pareizā atbilde | `jautajums` notikums satur tikai atbilžu tekstus sajauktā secībā; pareizā tiek izsūtīta tikai pēc taimera vai kad atbildējuši visi tiešsaistē esošie dalībnieki (tad jaunas atbildes vairs netiek pieņemtas). Atbildes apstiprinājums nesatur ne pareizību, ne punktus |
+| Tēmas dzēšana | tikai vadītāja sesija, tikai POST (sīkdatne `SameSite=Strict`), transakcija ar `FOR UPDATE`; spēles izveide tēmas bloķē ar `FOR SHARE`, tāpēc nevar vienlaikus izveidot spēli ar dzēšamu tēmu |
 | Krāpšanās | taimeris un reakcijas laiks tikai serverī; viena atbilde (UNIQUE datubāzē); nepareizu kodu limits (40 / 10 min no IP: klasē visi var būt aiz vienas IP) |
 | XSS | EJS `<%= %>` aizstāj HTML rakstzīmes; pārlūka JS lieto tikai `textContent` |
 | Citas | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`; SSL `verify-full` uz Neon; parametrizēti SQL vaicājumi; MI limits 20/h |
@@ -182,13 +188,14 @@ Serveris (zod un datubāzes ierobežojumi) noraida un parāda latvisku paziņoju
 - vārds īsāks par 3 vai garāks par 20 rakstzīmēm, vai jau aizņemts šajā spēlē;
 - kods nepareizs vai beidzies; spēlē jau 15 dalībnieki;
 - jautājumam nav tieši 4 atbilžu un 1 pareizās (sk. `docs/ekranuznemumi/lietotne/forma-kludas.png`);
-- taimeris ārpus 10–20 s, jautājumu skaits ārpus 10–12, nav izvēlētas tieši 4 tēmas;
-- tēmā ir mazāk jautājumu nekā spēles jautājumu skaits.
+- taimeris ārpus 5–20 s, jautājumu skaits ārpus 10–12, nav izvēlētas tieši 4 tēmas;
+- tēmā ir mazāk jautājumu nekā spēles jautājumu skaits;
+- dzēšamā tēma ir iekļauta spēlē, kas vēl nav beigusies.
 
 ## 13. Testēšana
 
-- `npm test`: 31 vienībtests (punkti, reitings, nominācijas, sesija, zod shēmas, MI atbildes pārbaude).
-- `scripts/parbaude-*.mjs`: integrācijas pārbaudes ar īstiem Socket.IO un MCP klientiem pret Neon testa zaru `testi` (uzgaidāmā telpa, viena kārta, 4 kārtas, MCP ar 28 pārbaudēm, arī tas, ka spēles laikā atbildes ir paslēptas).
+- `npm test`: 32 vienībtesti (punkti, reitings, nominācijas, sesija, zod shēmas ar taimera robežām 5/20 un 4/21, MI atbildes pārbaude).
+- `scripts/parbaude-*.mjs`: integrācijas pārbaudes ar īstiem Socket.IO un MCP klientiem pret Neon testa zaru `testi` (uzgaidāmā telpa, viena kārta, 4 kārtas, MCP ar 28 pārbaudēm, arī tas, ka spēles laikā atbildes ir paslēptas). Decembra labojumiem: `parbaude-dzesana.mjs` (atcelšana, nespēlēta, nospēlēta, nebeigtā spēlē, bez sesijas, paslēptā tēma visur), `parbaude-pauze.mjs` (2 s pauze, dubults "Sākt", atgriešanās un "Beigt" pauzē), `parbaude-atra-pareja.mjs` (visi atbild, viens neatbild, atvienojas, divi vienlaikus, pēdējā atbilde reizē ar taimeri, neviena tiešsaistē). Testu skripti, kas lieto datubāzi, palaižami ar `node --env-file=<testa .env>`.
 - `scripts/ekrans-*.mjs`: ekrānuzņēmumi ar headless Edge telefona (390×844) un datora izmērā; katrs posms pārbaudīts arī vizuāli.
 
 ## 14. Publicēšana

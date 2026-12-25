@@ -41,7 +41,8 @@ uzvednes.md          uzvedņu žurnāls
 ```
 npm install
 npm run db:migrate   # izveido tabulas (schema.sql)
-npm run db:seed      # 4 tēmas × 12 jautājumi + demo spēle
+npm run db:migracija # esošai datubāzei: src/db/migracija-2026-12.sql (taimeris 5–20, temas.dzesta_laiks)
+npm run db:seed      # 4 tēmas × 12 jautājumi + demo spēle (IZDZĒŠ visus datus, produkcijā nelietot!)
 npm run dev          # lokāli ar automātisku pārstartēšanu
 npm start            # produkcijā (Render)
 npm test             # ja ir testi
@@ -62,10 +63,10 @@ npm test             # ja ir testi
 
 | Tabula | Lauki | Saites un ierobežojumi |
 |---|---|---|
-| `temas` | id, nosaukums UNIQUE, apraksts, izveidota | |
+| `temas` | id, nosaukums, apraksts, izveidota, dzesta_laiks | nosaukums unikāls tikai aktīvajām (`dzesta_laiks IS NULL`) |
 | `jautajumi` | id, tema_id, teksts, veids (`teksts`/`teksts_attels`/`foto`), attela_url, gruti 1–3, avots (`MI`/`manuali`) | → temas ON DELETE CASCADE |
 | `atbildes` | id, jautajums_id, teksts, ir_pareiza, seciba 1–4 | → jautajumi CASCADE; katram jautājumam tieši 4, no tām 1 pareiza |
-| `speles` | id, kods (6 cipari), statuss, taimeris_s 10–20, jautajumu_skaits 10–12, koda_deriguma_beigas, izveidota | |
+| `speles` | id, kods (6 cipari), statuss, taimeris_s 5–20, jautajumu_skaits 10–12, koda_deriguma_beigas, izveidota | |
 | `speles_temas` | spele_id, tema_id | 4 tēmas spēlē, vadītājs izvēlas |
 | `kartas` | id, spele_id, tema_id, nr, statuss, sakums, beigas | → speles CASCADE, → temas RESTRICT |
 | `kartas_jautajumi` | karta_id, jautajums_id, seciba, paradits_laiks | |
@@ -79,7 +80,7 @@ Sākumdati: 4 tēmas × 12 jautājumi (48) ar 4 atbildēm katrs + viena nospēl�
 
 1. Tēmu bibliotēka ar meklēšanu un atlasi (publiska lasīšana).
 2. Vienas tēmas skats ar jautājumiem; vienas spēles rezultātu skats.
-3. Forma tēmas un jautājumu pievienošanai un labošanai ar pogu "Ģenerēt ar MI" (tikai vadītājam).
+3. Forma tēmas un jautājumu pievienošanai un labošanai ar pogu "Ģenerēt ar MI" (tikai vadītājam); tēmas dzēšana ar apstiprinājumu.
 4. Spēles skati: pievienošanās (`/join?kods=…`), uzgaidāmā telpa, jautājums, statistika; vadītāja panelis.
 
 Visām lapām jāstrādā telefonā (mobile-first, lielas pogas).
@@ -92,7 +93,7 @@ Serveris noraida un parāda latvisku paziņojumu:
 - vārds jau aizņemts šajā spēlē;
 - spēlē jau 15 dalībnieki;
 - jautājumam nav tieši 4 atbilžu un 1 pareizās;
-- taimeris ārpus 10–20 s, jautājumu skaits ārpus 10–12;
+- taimeris ārpus 5–20 s, jautājumu skaits ārpus 10–12;
 - tēmā mazāk jautājumu nekā spēles jautājumu skaits.
 
 ## Spēles noteikumi (apstiprināti)
@@ -100,7 +101,9 @@ Serveris noraida un parāda latvisku paziņojumu:
 - Kods ir derīgs no spēles izveides; noklusējumā 3 h, vadītājs var mainīt.
 - Uzgaidāmajā telpā dalībnieks redz sveicienu, īsu instrukciju un balso par vienu no 4 tēmām (balsi var mainīt līdz sākumam).
 - Vadītājs nospiež "Sākt", tiek spēlēta tēma ar visvairāk balsīm. Neizšķirtu izšķir vadītājs.
+- Pēc "Sākt X. kārtu" visi 2 s redz "Gatavojies!" (notikums `gatavojies`), tad serveris visiem vienlaikus izsūta 1. jautājumu. Taimeris, `paradits_laiks` un reakcijas laiks sākas pēc pauzes; starp jautājumiem pauzes nav.
 - Spēles pulkstenis ir tikai serverī. Serveris izsūta jautājumu visiem, pēc taimera rāda pareizo atbildi 3 s un tad automātiski sūta nākamo.
+- Ja visi tiešsaistē esošie dalībnieki (unikāli, bez vadītāja) jau atbildējuši, pareizo atbildi rāda ~0,5 s pēc pēdējās saglabātās atbildes vai atvienošanās, negaidot taimeri. Ja tiešsaistē nav neviena, gaida taimeri. Pareizā atbilde katram jautājumam tiek izsūtīta tieši vienu reizi un tikai pēc tam, kad visas pieņemtās atbildes ir datubāzē.
 - Atbildi var iesniegt vienu reizi; dalībnieks redz "TAVA IZVĒLE PIEŅEMTA".
 - Reakcijas laiks = servera saņemšanas laiks − jautājuma izsūtīšanas laiks (ms).
 - Pēc kārtas: statistika. Vadītājs var sākt nākamo kārtu, tad balso par atlikušajām tēmām. Maksimums 4 kārtas.
@@ -108,9 +111,14 @@ Serveris noraida un parāda latvisku paziņojumu:
 - Pēc spēles beigām dalībnieka gala statistikā ir pogas "Pievienoties jaunai spēlei" (vārds saglabāts, kods tukšs) un "Iziet" ("Paldies par spēli!", lauki tukši). Abas dzēš spēli tikai pārlūkā (localStorage) un pārslēdz Socket.IO savienojumu; datubāzē nekas netiek dzēsts.
 - Ja saglabātā spēle serverī jau ir beigusies (piem., pēc lapas pārlādēšanas), serveris dalībnieku atpakaļ nelaiž; pārlūks spēli aizmirst un rāda koda ievadi ar saiti uz iepriekšējās spēles rezultātiem (`/speles/:id`).
 
+## Tēmas dzēšana
+
+- Poga "Dzēst" tēmas skatā (tikai vadītājam) → "Vai tiešām vēlies dzēst?" → POST.
+- Tēma nav nevienā spēlē → izdzēš ar jautājumiem un atbildēm. Tēma ir spēlē, kas nav beigusies → noraida. Tēma tikai beigušās spēlēs → paslēpj (`dzesta_laiks`): nav bibliotēkā, spēles izveidē un MCP tēmu/jautājumu rīkos, bet veco spēļu rezultāti paliek; nosaukumu var izmantot no jauna.
+
 ## Punkti un statistika
 
-- Pareiza atbilde: `P = round(500 + 500 * (1 - t/T))`, kur t ir reakcijas laiks un T taimeris ms. Nepareiza vai neiesniegta: 0.
+- Pareiza atbilde: `P = round(500 + 500 * (1 - t/T))`, kur t ir reakcijas laiks un T izvēlētais taimeris ms (arī tad, ja pareizā atbilde parādīta agrāk). Nepareiza vai neiesniegta: 0.
 - Reitings: punktu summa; neizšķirts → mazāks kopējais reakcijas laiks.
 - Ātrākais: mazākais vidējais reakcijas laiks neatkarīgi no pareizuma; jābūt atbildētai vismaz pusei jautājumu.
 - Gudrākais: visvairāk pareizu atbilžu, ātrums neskaitās; neizšķirts → dalīts tituls.
@@ -119,7 +127,7 @@ Serveris noraida un parāda latvisku paziņojumu:
 
 ## Socket.IO notikumi
 
-`pievienoties`, `telpa:atjaunota`, `balsot`, `sakt`, `nakama_karta`, `beigt`, `jautajums`, `pareiza_atbilde`, `atbildet`, `atbilzu_skaits`, `statistika`. Notikums `jautajums` nekad nesatur pareizo atbildi.
+`pievienoties`, `telpa:atjaunota`, `balsot`, `sakt`, `nakama_karta`, `beigt`, `gatavojies`, `jautajums`, `pareiza_atbilde`, `atbildet`, `atbilzu_skaits`, `statistika`. Notikums `jautajums` nekad nesatur pareizo atbildi.
 
 ## MI ģenerēšana
 
@@ -131,7 +139,7 @@ Serveris noraida un parāda latvisku paziņojumu:
 
 ## MCP serveris (obligātā prasība O4)
 
-`/mcp`, visi rīki **tikai lasa** un izmanto `DATABASE_URL_READONLY` (datubāzes lietotājs tikai ar SELECT). Katra rīka aprakstā latviski pateikts, kad to lietot. Ja nekas nav atrasts, rīks to skaidri pasaka.
+`/mcp`, visi rīki **tikai lasa** un izmanto `DATABASE_URL_READONLY` (datubāzes lietotājs tikai ar SELECT). Katra rīka aprakstā latviski pateikts, kad to lietot. Ja nekas nav atrasts, rīks to skaidri pasaka. Paslēptās (dzēstās) tēmas `temu_saraksts`, `temas_jautajumi` un `grutakie_jautajumi` nerāda.
 
 | Rīks | Atgriež |
 |---|---|
