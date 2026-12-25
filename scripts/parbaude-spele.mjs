@@ -1,5 +1,5 @@
 // Vienas pilnas kārtas integrācijas pārbaude ar īstiem Socket.IO klientiem (~2,5 min, jo
-// servera taimeris tiešām skaita 10 × (10 s + 3 s)). Palaist pret TESTA datubāzi:
+// servera taimeris tiešām skaita 2 s + 10 × (10 s + 3 s)). Palaist pret TESTA datubāzi:
 //   BAZE=http://localhost:3124 PAROLE=<testa parole> node scripts/parbaude-spele.mjs
 import { io } from 'socket.io-client';
 
@@ -150,7 +150,8 @@ const telpaPec = new Promise((ok) => {
 });
 const stat = await nakamais(A.s, 'statistika', 8000);
 const kopejais = Date.now() - sakums;
-parbaude(`kārta ilga ~${JAUTAJUMI} × ${T_S + 3.3} s`, Math.abs(kopejais - JAUTAJUMI * (T_S * 1000 + 3300)) < 4000, `${kopejais} ms`);
+// + 2 s pauze "Gatavojies!" kārtas sākumā. Klusais neatbild, tāpēc ātrā pāreja te nenotiek: katrs jautājums ilgst T + 0,3 s.
+parbaude(`kārta ilga ~2 s + ${JAUTAJUMI} × ${T_S + 3.3} s`, Math.abs(kopejais - (2000 + JAUTAJUMI * (T_S * 1000 + 3300))) < 4000, `${kopejais} ms`);
 const ra = stat.karta.reitings.find((x) => x.id === A.id);
 const rc = stat.karta.reitings.find((x) => x.id === C.id);
 parbaude('statistika (no datubāzes) sakrīt ar punktiem atmiņā', ra.punkti === iepriekshPunkti.get(A.id) && stat.karta.reitings.find((x) => x.id === B.id).punkti === iepriekshPunkti.get(B.id));

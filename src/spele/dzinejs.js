@@ -165,10 +165,10 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu, tiessaistesDalibniek
       beigasMs: 0,
       pauzesBeigasMs: 0,
       zime: 0, // jautājuma kārtas numurs: vecs taimeris ar citu zīmi neko nedara
-      atbildes: new Map(),
+      atbildes: new Map(), // dalibnieksId → { izvele, reakcijaMs, pareiza, punkti }
       saglabatas: new Set(), // dalībnieki, kuru atbilde jau ir datubāzē
       saglabajas: new Set(), // vēl nepabeigtās atbilžu saglabāšanas (Promise)
-      atrsTaimeris: null, // dalibnieksId → { izvele, reakcijaMs, pareiza, punkti }
+      atrsTaimeris: null, // ātrās pārejas (0,5 s) taimeris
       kopa: await kartasKopsummas(k.id), // dalibnieksId → punkti šajā kārtā
       pedejaPareiza: null,
       taimeris: null,
