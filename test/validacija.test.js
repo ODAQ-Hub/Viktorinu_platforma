@@ -80,3 +80,16 @@ test('tēmas nosaukums 2–100 rakstzīmes, apraksts līdz 500', () => {
   assert.equal(temaShema.safeParse({ nosaukums: 'Tēma', apraksts: 'a'.repeat(501) }).success, false);
   assert.equal(temaShema.safeParse({}).success, false);
 });
+
+test('spēles taimeris: 5 un 20 s pieņem, 4 un 21 s noraida', async () => {
+  const { speleShema } = await import('../src/validacija/speles.js');
+  const spele = (taimeris_s) =>
+    speleShema.safeParse({ temas: [1, 2, 3, 4], taimeris_s, jautajumu_skaits: '10', deriguma_stundas: '3' });
+  assert.equal(spele('5').success, true);
+  assert.equal(spele('20').success, true);
+  for (const t of ['4', '21']) {
+    const r = spele(t);
+    assert.equal(r.success, false);
+    assert.equal(kludasPecLauka(r.error).taimeris_s, 'Taimerim jābūt no 5 līdz 20 sekundēm.');
+  }
+});

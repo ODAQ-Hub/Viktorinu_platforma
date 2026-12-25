@@ -16,7 +16,7 @@ export const speleShema = z.object({
     .array(vesels(1, 2_147_483_647, 'Izvēlies tēmas no saraksta.'), { message: `Izvēlies tieši ${TEMU_SKAITS} tēmas.` })
     .length(TEMU_SKAITS, { message: `Izvēlies tieši ${TEMU_SKAITS} tēmas.` })
     .refine((t) => new Set(t).size === t.length, { message: 'Tēmām jābūt dažādām.' }),
-  taimeris_s: vesels(10, 20, 'Taimerim jābūt no 10 līdz 20 sekundēm.'),
+  taimeris_s: vesels(5, 20, 'Taimerim jābūt no 5 līdz 20 sekundēm.'),
   jautajumu_skaits: vesels(10, 12, 'Jautājumu skaitam kārtā jābūt no 10 līdz 12.'),
   deriguma_stundas: vesels(1, 24, 'Koda derīgumam jābūt no 1 līdz 24 stundām.'),
 });

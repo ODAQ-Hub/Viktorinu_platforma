@@ -1,11 +1,11 @@
 // Izpilda SQL failu no src/db vienā transakcijā.
-// Lietošana: node src/db/migrate.js schema.sql | seed.sql
+// Lietošana: node src/db/migrate.js schema.sql | seed.sql | migracija-2026-12.sql
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from './pool.js';
 
-const ATLAUTIE = ['schema.sql', 'seed.sql'];
+const ATLAUTIE = ['schema.sql', 'seed.sql', 'migracija-2026-12.sql'];
 const fails = process.argv[2];
 
 if (!ATLAUTIE.includes(fails)) {

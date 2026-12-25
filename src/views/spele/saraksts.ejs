@@ -27,7 +27,7 @@
 
   <label for="taimeris_s">Laiks vienam jautājumam</label>
   <select id="taimeris_s" name="taimeris_s">
-    <% for (let s = 10; s <= 20; s++) { %>
+    <% for (let s = 5; s <= 20; s++) { %>
       <option value="<%= s %>" <%= String(vertibas.taimeris_s) === String(s) ? 'selected' : '' %>><%= s %> sekundes</option>
     <% } %>
   </select>

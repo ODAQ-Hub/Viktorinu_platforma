@@ -62,7 +62,7 @@ const miJautajumsShema = z.object({
 });
 
 // ---------- Uzvedne ----------
-const SISTEMAS_UZVEDNE = `Tu sagatavo jautājumus viktorīnai, ko spēlē līdz 15 cilvēkiem telefonos, katram jautājumam ir 10–20 sekundes.
+const SISTEMAS_UZVEDNE = `Tu sagatavo jautājumus viktorīnai, ko spēlē līdz 15 cilvēkiem telefonos, katram jautājumam ir 5–20 sekundes.
 
 Prasības katram jautājumam:
 - Valoda: pareiza latviešu valoda ar visām garumzīmēm un mīkstinājuma zīmēm.

@@ -59,7 +59,7 @@ parbaude('spēle ar 3 tēmām: noraidīta', r.status === 422 && html.includes('I
 
 r = await forma('/vaditajs/speles', { temas: [1, 2, 3, 4], taimeris_s: 25, jautajumu_skaits: 13, deriguma_stundas: 3 }, sikdatne);
 html = await r.text();
-parbaude('taimeris 25 s un 13 jautājumi: noraidīti', r.status === 422 && html.includes('no 10 līdz 20 sekundēm') && html.includes('no 10 līdz 12'));
+parbaude('taimeris 25 s un 13 jautājumi: noraidīti', r.status === 422 && html.includes('no 5 līdz 20 sekundēm') && html.includes('no 10 līdz 12'));
 
 r = await forma('/vaditajs/temas', { nosaukums: `Mazā tēma ${Date.now()}`, apraksts: '' }, sikdatne);
 const mazaTemaId = Number(r.headers.get('location')?.match(/temas\/(\d+)/)?.[1]);
