@@ -85,7 +85,12 @@ export function izveidotSocketServeri(httpServeris) {
     io.to(istaba(speleId)).emit('telpa:atjaunota', stavoklis);
   }
 
-  const dzinejs = izveidotDzineju({ io, istaba, izsutitTelpu });
+  const dzinejs = izveidotDzineju({
+    io,
+    istaba,
+    izsutitTelpu,
+    tiessaistesDalibnieki: (speleId) => new Set((tiessaiste.get(speleId) ?? new Map()).keys()),
+  });
 
   // Tikko pievienotam (vai atgriezušamies) savienojumam nosūta pašreizējo jautājumu vai rezultātus
   async function nosutitPasreizejo(socket, speleId, dalibnieksId = null) {
@@ -156,7 +161,10 @@ export function izveidotSocketServeri(httpServeris) {
           zetons: dalibniekaZetons(dalibnieks.id),
           manaBalss: await manaBalss(dalibnieks.id, speleId),
         });
-        if (ieprieksejaSpele && ieprieksejaSpele !== speleId) await izsutitTelpu(ieprieksejaSpele);
+        if (ieprieksejaSpele && ieprieksejaSpele !== speleId) {
+          dzinejs.parbauditVisusAtbildejusus(ieprieksejaSpele);
+          await izsutitTelpu(ieprieksejaSpele);
+        }
         await izsutitTelpu(speleId);
         await nosutitPasreizejo(socket, speleId, dalibnieks.id);
       } catch (err) {
@@ -244,7 +252,10 @@ export function izveidotSocketServeri(httpServeris) {
 
     socket.on('disconnect', async () => {
       const speleId = atstatDalibnieku(socket);
-      if (speleId) await izsutitTelpu(speleId).catch((e) => console.error('disconnect:', e));
+      if (!speleId) return;
+      // Ja atvienojās vienīgais, kurš vēl nebija atbildējis, pārējie negaida taimera beigas
+      dzinejs.parbauditVisusAtbildejusus(speleId);
+      await izsutitTelpu(speleId).catch((e) => console.error('disconnect:', e));
     });
   });
 

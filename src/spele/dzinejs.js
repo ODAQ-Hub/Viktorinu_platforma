@@ -16,10 +16,15 @@ export const PAUZE_MS = 2000;
 // Tīkla aizkave: atbildes, kas izsūtītas pēdējā brīdī, pieņem vēl 300 ms. Reakcijas laiku
 // ierobežo ar T, un pareizo atbildi izsūta tikai pēc šī loga, tāpēc to nevar izmantot.
 export const IECIETIBA_MS = 300;
+// Ja uz jautājumu jau atbildējuši visi tiešsaistē esošie dalībnieki, pareizo atbildi rāda pēc 0,5 s,
+// negaidot taimera beigas. Punktu formulā T joprojām ir izvēlētais taimeris.
+export const ATRA_PAREJA_MS = 500;
 const UNIKALS_PARKAPUMS = '23505';
 const randomInt = (n) => crypto.randomInt(n);
 
-export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
+// tiessaistesDalibnieki(speleId) → Set ar tiešsaistē esošo dalībnieku id (unikāli dalībnieki,
+// nevis savienojumi; vadītājs tur nav). Nāk no socket.js.
+export function izveidotDzineju({ io, istaba, izsutitTelpu, tiessaistesDalibnieki = () => new Set() }) {
   const aktivas = new Map(); // speleId → kārtas stāvoklis atmiņā
   const sakas = new Set(); // aizsardzība pret dubultu "Sākt" klikšķi
   // Spēles, kurās pēc kārtas vadītājs ir atvēris balsošanu par nākamo kārtu ("Nākamā kārta").
@@ -159,7 +164,11 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       izsutitsMs: 0,
       beigasMs: 0,
       pauzesBeigasMs: 0,
-      atbildes: new Map(), // dalibnieksId → { izvele, reakcijaMs, pareiza, punkti }
+      zime: 0, // jautājuma kārtas numurs: vecs taimeris ar citu zīmi neko nedara
+      atbildes: new Map(),
+      saglabatas: new Set(), // dalībnieki, kuru atbilde jau ir datubāzē
+      saglabajas: new Set(), // vēl nepabeigtās atbilžu saglabāšanas (Promise)
+      atrsTaimeris: null, // dalibnieksId → { izvele, reakcijaMs, pareiza, punkti }
       kopa: await kartasKopsummas(k.id), // dalibnieksId → punkti šajā kārtā
       pedejaPareiza: null,
       taimeris: null,
@@ -182,6 +191,7 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       .catch(async (err) => {
         console.error('spēles dzinējs:', err);
         clearTimeout(st.taimeris);
+        clearTimeout(st.atrsTaimeris);
         if (aktivas.get(st.speleId) === st) aktivas.delete(st.speleId);
         await izsutitTelpu(st.speleId).catch(() => {});
       });
@@ -195,7 +205,10 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
     st.faze = 'gatavojas';
     st.pauzesBeigasMs = Date.now() + PAUZE_MS;
     io.to(istaba(st.speleId)).emit('gatavojies', gatavojiesZina(st));
-    st.taimeris = setTimeout(() => dzinejsSolis(st, nakamaisJautajums), PAUZE_MS);
+    st.taimeris = setTimeout(
+      () => dzinejsSolis(st, (s) => s.faze === 'gatavojas' && nakamaisJautajums(s)),
+      PAUZE_MS,
+    );
   }
 
   function gatavojiesZina(st) {
@@ -240,18 +253,52 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       st.jautajumi[st.idx].seciba,
     ]);
     st.atbildes = new Map();
+    st.saglabatas = new Set();
+    st.saglabajas = new Set();
     st.pedejaPareiza = null;
+    const zime = ++st.zime;
     st.faze = 'jautajums';
     st.izsutitsMs = Date.now();
     st.beigasMs = st.izsutitsMs + st.taimerisMs;
     io.to(istaba(st.speleId)).emit('jautajums', publiskaisJautajums(st));
-    st.taimeris = setTimeout(() => dzinejsSolis(st, paraditPareizo), st.taimerisMs + IECIETIBA_MS);
+    st.taimeris = setTimeout(() => dzinejsSolis(st, (s) => paraditPareizo(s, zime)), st.taimerisMs + IECIETIBA_MS);
     io.to(istaba(st.speleId)).emit('atbilzu_skaits', await atbilzuSkaits(st));
   }
 
-  async function paraditPareizo(st) {
+  // ---------- Ātrā pāreja: visi tiešsaistē esošie dalībnieki jau atbildējuši ----------
+  function visiAtbildejusi(st) {
+    const tiessaiste = tiessaistesDalibnieki(st.speleId);
+    if (!tiessaiste.size) return false; // tiešsaistē neviena: gaidām taimeri
+    for (const id of tiessaiste) if (!st.saglabatas.has(id)) return false;
+    return true;
+  }
+
+  // Izsauc pēc katras saglabātas atbildes un kad dalībnieks atvienojas (socket.js)
+  function parbauditVisusAtbildejusus(speleId) {
+    const st = aktivas.get(speleId);
+    if (!st || st.faze !== 'jautajums' || st.atrsTaimeris || !visiAtbildejusi(st)) return;
+    const zime = st.zime;
+    st.atrsTaimeris = setTimeout(() => {
+      st.atrsTaimeris = null;
+      if (st.zime !== zime || st.faze !== 'jautajums') return;
+      // 0,5 s laikā kāds varēja pievienoties no jauna: tad gaidām viņa atbildi vai taimeri
+      if (!visiAtbildejusi(st)) return;
+      dzinejsSolis(st, (s) => paraditPareizo(s, zime));
+    }, ATRA_PAREJA_MS);
+  }
+
+  // Pareizo atbildi katram jautājumam izsūta tieši vienu reizi: to var izsaukt gan taimeris, gan
+  // ātrā pāreja, bet `faze` mainās sinhroni (pirms jebkura await), tāpēc otrs izsaukums neko nedara.
+  async function paraditPareizo(st, zime) {
     if (aktivas.get(st.speleId) !== st) return;
-    st.faze = 'pareiza';
+    if (st.zime !== zime || st.faze !== 'jautajums') return;
+    st.faze = 'pareiza'; // no šī brīža jaunas atbildes netiek pieņemtas
+    clearTimeout(st.taimeris);
+    clearTimeout(st.atrsTaimeris);
+    st.atrsTaimeris = null;
+    // Visām jau pieņemtajām atbildēm jābūt saglabātām datubāzē pirms pareizās atbildes izsūtīšanas
+    await Promise.allSettled([...st.saglabajas]);
+    if (aktivas.get(st.speleId) !== st) return; // pa to laiku vadītājs beidza spēli
     const j = st.jautajumi[st.idx];
     const sadalijums = [0, 0, 0, 0];
     const rezultati = {};
@@ -272,7 +319,10 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       rezultati, // dalibnieksId → šī jautājuma un kārtas punkti
     };
     io.to(istaba(st.speleId)).emit('pareiza_atbilde', st.pedejaPareiza);
-    st.taimeris = setTimeout(() => dzinejsSolis(st, nakamaisJautajums), PAREIZAS_RADISANA_MS);
+    st.taimeris = setTimeout(
+      () => dzinejsSolis(st, (s) => s.zime === zime && s.faze === 'pareiza' && nakamaisJautajums(s)),
+      PAREIZAS_RADISANA_MS,
+    );
   }
 
   async function beigtKartu(st) {
@@ -309,6 +359,7 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
     const st = aktivas.get(speleId);
     if (st) {
       clearTimeout(st.taimeris);
+      clearTimeout(st.atrsTaimeris);
       aktivas.delete(speleId);
     }
     balsosana.delete(speleId);
@@ -355,19 +406,34 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
     const ieraksts = { izvele, reakcijaMs, pareiza, punkti };
     st.atbildes.set(dalibnieksId, ieraksts); // uzreiz, lai otrs ātrs klikšķis tiktu noraidīts
 
+    // Saglabāšana ir atsevišķs Promise, ko gaida arī paraditPareizo: pareizā atbilde netiek izsūtīta,
+    // kamēr kāda pieņemtā atbilde vēl nav datubāzē (vai nav izņemta pēc kļūdas).
+    const saglabasana = (async () => {
+      try {
+        const { rowCount } = await pool.query(
+          `INSERT INTO atbildes_speletaju (karta_id, dalibnieks_id, jautajums_id, atbilde_id, reakcija_ms, pareiza, punkti)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
+           ON CONFLICT (karta_id, dalibnieks_id, jautajums_id) DO NOTHING`,
+          [st.kartaId, dalibnieksId, j.id, j.atbildes[izvele].id, reakcijaMs, pareiza, punkti],
+        );
+        if (!rowCount) throw new SpelesKluda('Tu jau atbildēji uz šo jautājumu.');
+        st.saglabatas.add(dalibnieksId);
+      } catch (err) {
+        if (!(err instanceof SpelesKluda) && st.atbildes.get(dalibnieksId) === ieraksts) st.atbildes.delete(dalibnieksId);
+        throw err;
+      }
+    })();
+    const saglabajas = st.saglabajas; // šī jautājuma kopa
+    saglabajas.add(saglabasana);
     try {
-      const { rowCount } = await pool.query(
-        `INSERT INTO atbildes_speletaju (karta_id, dalibnieks_id, jautajums_id, atbilde_id, reakcija_ms, pareiza, punkti)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         ON CONFLICT (karta_id, dalibnieks_id, jautajums_id) DO NOTHING`,
-        [st.kartaId, dalibnieksId, j.id, j.atbildes[izvele].id, reakcijaMs, pareiza, punkti],
-      );
-      if (!rowCount) throw new SpelesKluda('Tu jau atbildēji uz šo jautājumu.');
-    } catch (err) {
-      if (!(err instanceof SpelesKluda) && st.atbildes.get(dalibnieksId) === ieraksts) st.atbildes.delete(dalibnieksId);
-      throw err;
+      await saglabasana;
+    } finally {
+      saglabajas.delete(saglabasana);
     }
-    if (st.faze === 'jautajums') io.to(istaba(speleId)).emit('atbilzu_skaits', await atbilzuSkaits(st));
+    if (st.faze === 'jautajums') {
+      parbauditVisusAtbildejusus(speleId);
+      io.to(istaba(speleId)).emit('atbilzu_skaits', await atbilzuSkaits(st));
+    }
     // Apstiprinājumā NAV pareizības un punktu: tos dalībnieks uzzina tikai pēc taimera
     return { ok: true, izvele };
   }
@@ -399,9 +465,22 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
   }
 
   function apturetVisas() {
-    for (const st of aktivas.values()) clearTimeout(st.taimeris);
+    for (const st of aktivas.values()) {
+      clearTimeout(st.taimeris);
+      clearTimeout(st.atrsTaimeris);
+    }
     aktivas.clear();
   }
 
-  return { sakt, atbildet, nakamaKarta, beigt, pasreizejais, irAktiva, balsosanaAtverta, apturetVisas };
+  return {
+    sakt,
+    atbildet,
+    nakamaKarta,
+    beigt,
+    pasreizejais,
+    irAktiva,
+    balsosanaAtverta,
+    apturetVisas,
+    parbauditVisusAtbildejusus,
+  };
 }
