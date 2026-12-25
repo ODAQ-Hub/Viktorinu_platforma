@@ -1,6 +1,6 @@
 // Socket.IO: katrai spēlei sava istaba `spele:<id>`.
 // Notikumi no klienta: pievienoties, balsot, atbildet; vadītājam: vaditajs:skatit, sakt, nakama_karta, beigt.
-// No servera: telpa:atjaunota, jautajums, atbilzu_skaits, pareiza_atbilde, statistika, nakama_karta.
+// No servera: telpa:atjaunota, gatavojies, jautajums, atbilzu_skaits, pareiza_atbilde, statistika, nakama_karta.
 import { Server } from 'socket.io';
 import { dalibniekaZetons, irDerigaSesija, irDersZetons, nolasitSikdatni } from '../drosiba/sesija.js';
 import { pievienosanasShema } from '../validacija/speles.js';

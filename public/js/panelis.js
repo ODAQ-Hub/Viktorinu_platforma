@@ -9,6 +9,7 @@
   const BURTI = ['A', 'B', 'C', 'D'];
   const spelesSkats = $('[data-spele-skats]');
   const statistikasSkats = $('[data-statistika]');
+  const gatavojiesSkats = $('[data-gatavojies]');
   const saktPoga = $('[data-sakt]');
   const saktKluda = $('[data-sakt-kluda]');
   const neizskirts = $('[data-neizskirts]');
@@ -53,7 +54,8 @@
     const balso = st.balsosana && !visasNospeletas && !beigusies;
     const starpKartam = !st.kartaNotiek && !st.balsosana && !visasNospeletas && !beigusies;
     $('[data-balsojums]').hidden = !balso;
-    $('[data-vadiba]').hidden = kartaIet || beigusies;
+    // Kārtas laikā (arī 2 s pauzē) redzama tikai "Beigt spēli": pārējās pogas paslēptas zemāk
+    $('[data-vadiba]').hidden = beigusies;
     $('[data-beigusies]').hidden = !beigusies;
     saktPoga.hidden = !(balso || st.kartaApturta);
     nakamaPoga.hidden = !starpKartam;
@@ -62,6 +64,7 @@
     saktPoga.textContent = st.kartaApturta ? 'Turpināt kārtu' : `Sākt ${st.kartaNr}. kārtu`;
     saktPoga.disabled = !st.kartaApturta && st.dalibnieki.length === 0;
     if (st.kartaApturta) raditKludu('Kārta tika pārtraukta (serveris pārstartējās). Nospied “Turpināt kārtu”.');
+    if (!kartaIet) gatavojiesSkats.hidden = true;
     if (kartaIet) {
       neizskirts.hidden = true;
       raditKludu('');
@@ -151,7 +154,20 @@
     if (atlikusi <= 0) apturetLaiku();
   }
 
+  // Kārtas sākums: 2 s pauze "Gatavojies!" (tāpat kā dalībniekiem)
+  socket.on('gatavojies', (g) => {
+    jautajums = null;
+    apturetLaiku();
+    $('[data-g-karta]').textContent = g.kartaNr;
+    $('[data-g-tema]').textContent = g.tema;
+    gatavojiesSkats.hidden = false;
+    spelesSkats.hidden = true;
+    statistikasSkats.hidden = true;
+    $('[data-s-kopejais]').hidden = true;
+  });
+
   socket.on('jautajums', (j) => {
+    gatavojiesSkats.hidden = true;
     spelesSkats.hidden = false;
     statistikasSkats.hidden = true;
     jautajums = { nr: j.nr, ilgums: j.taimeris_s * 1000, beigas: performance.now() + j.atlikusiMs };
@@ -226,6 +242,7 @@
   socket.on('statistika', (s) => {
     jautajums = null;
     apturetLaiku();
+    gatavojiesSkats.hidden = true;
     spelesSkats.hidden = true;
     statistikasSkats.hidden = !s.karta || (s.kopejais && s.kartuSkaits === 1);
     if (s.karta) {

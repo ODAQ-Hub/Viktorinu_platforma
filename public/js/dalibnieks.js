@@ -8,6 +8,7 @@
   const skati = {
     pievienoties: $('[data-skats="pievienoties"]'),
     telpa: $('[data-skats="telpa"]'),
+    gatavojies: $('[data-skats="gatavojies"]'),
     jautajums: $('[data-skats="jautajums"]'),
     statistika: $('[data-skats="statistika"]'),
   };
@@ -155,7 +156,7 @@
     pedejaisStavoklis = st;
     zimetTelpu(st);
     // Serveris pārstartējās kārtas laikā: jautājums vairs nenāks, kamēr vadītājs neturpina
-    if (st.kartaApturta && skats === 'jautajums') radit('telpa');
+    if (st.kartaApturta && (skats === 'jautajums' || skats === 'gatavojies')) radit('telpa');
   });
 
   function zimetTelpu(st) {
@@ -227,6 +228,14 @@
       if (jautajums.izvele === null) statuss.textContent = 'Laiks beidzies. Gaidām pareizo atbildi…';
     }
   }
+
+  // Kārtas sākums: 2 s "Gatavojies!", tad serveris visiem vienlaikus atsūta 1. jautājumu
+  socket.on('gatavojies', (g) => {
+    jautajums = null;
+    $('[data-g-karta]').textContent = g.kartaNr;
+    $('[data-g-tema]').textContent = g.tema;
+    radit('gatavojies');
+  });
 
   socket.on('jautajums', (j) => {
     radit('jautajums');

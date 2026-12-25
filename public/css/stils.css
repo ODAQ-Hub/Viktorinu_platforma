@@ -852,3 +852,28 @@ h3 {
 .beigu-pogas .poga {
   width: 100%;
 }
+
+/* Kārtas sākums: 2 s pauze "Gatavojies!" */
+.gatavojies {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+.gatavojies-karta {
+  margin: 0;
+  font-size: 1.125rem;
+  color: #555;
+}
+.gatavojies-teksts {
+  margin: 0.5rem 0 0;
+  font-size: clamp(2.25rem, 10vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  animation: gatavojies-pulss 1s ease-in-out infinite alternate;
+}
+@keyframes gatavojies-pulss {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gatavojies-teksts { animation: none; }
+}

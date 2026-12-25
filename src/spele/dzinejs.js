@@ -10,6 +10,9 @@ import { spelesStatistika } from './statistika.js';
 import { SpelesKluda, telpasStavoklis } from './telpa.js';
 
 export const PAREIZAS_RADISANA_MS = 3000;
+// Kārtas sākumā visi 2 s redz "Gatavojies!", tikai tad visiem vienlaikus tiek izsūtīts 1. jautājums.
+// Taimeris, paradits_laiks un reakcijas laiks sākas tikai pēc pauzes. Starp jautājumiem pauzes nav.
+export const PAUZE_MS = 2000;
 // Tīkla aizkave: atbildes, kas izsūtītas pēdējā brīdī, pieņem vēl 300 ms. Reakcijas laiku
 // ierobežo ar T, un pareizo atbildi izsūta tikai pēc šī loga, tāpēc to nevar izmantot.
 export const IECIETIBA_MS = 300;
@@ -40,7 +43,7 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
         const st = await ieladetKartu(nepabeigta.id);
         aktivas.set(speleId, st);
         await izsutitTelpu(speleId);
-        dzinejsSolis(st, nakamaisJautajums);
+        saktPauzi(st);
         return { ok: true, turpinata: true };
       }
 
@@ -68,7 +71,7 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       const st = await ieladetKartu(kartaId);
       aktivas.set(speleId, st);
       await izsutitTelpu(speleId);
-      dzinejsSolis(st, nakamaisJautajums);
+      saktPauzi(st);
       return { ok: true };
     } finally {
       sakas.delete(speleId);
@@ -155,6 +158,7 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
       faze: 'gaida',
       izsutitsMs: 0,
       beigasMs: 0,
+      pauzesBeigasMs: 0,
       atbildes: new Map(), // dalibnieksId → { izvele, reakcijaMs, pareiza, punkti }
       kopa: await kartasKopsummas(k.id), // dalibnieksId → punkti šajā kārtā
       pedejaPareiza: null,
@@ -181,6 +185,21 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
         if (aktivas.get(st.speleId) === st) aktivas.delete(st.speleId);
         await izsutitTelpu(st.speleId).catch(() => {});
       });
+  }
+
+  // ---------- Pauze "Gatavojies!" kārtas sākumā ----------
+  // Kārta jau ir `aktivas`, tāpēc otrs "Sākt" klikšķis tiek noraidīts. "Beigt" notīra st.taimeris
+  // un izņem kārtu no `aktivas`, tāpēc pirmais jautājums netiek izsūtīts.
+  function saktPauzi(st) {
+    if (aktivas.get(st.speleId) !== st) return;
+    st.faze = 'gatavojas';
+    st.pauzesBeigasMs = Date.now() + PAUZE_MS;
+    io.to(istaba(st.speleId)).emit('gatavojies', gatavojiesZina(st));
+    st.taimeris = setTimeout(() => dzinejsSolis(st, nakamaisJautajums), PAUZE_MS);
+  }
+
+  function gatavojiesZina(st) {
+    return { kartaNr: st.nr, tema: st.tema, atlikusiMs: Math.max(0, st.pauzesBeigasMs - Date.now()) };
   }
 
   // ---------- Jautājuma cikls ----------
@@ -322,6 +341,7 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
   async function atbildet(speleId, dalibnieksId, dati) {
     const sanemtsMs = Date.now(); // reakcijas laiks = servera saņemšanas laiks − izsūtīšanas laiks
     const st = aktivas.get(speleId);
+    if (st?.faze === 'gatavojas') throw new SpelesKluda('Jautājums vēl nav sācies.');
     if (!st || st.faze !== 'jautajums') throw new SpelesKluda('Laiks atbildei ir beidzies.');
     if (Number(dati?.nr) !== st.idx + 1) throw new SpelesKluda('Šis jautājums vairs nav aktīvs.');
     const izvele = Number(dati?.izvele);
@@ -355,6 +375,7 @@ export function izveidotDzineju({ io, istaba, izsutitTelpu }) {
   // ---------- Atgriešanās: ko nosūtīt tikko pievienotam savienojumam ----------
   async function pasreizejais(speleId, dalibnieksId = null) {
     const st = aktivas.get(speleId);
+    if (st && st.faze === 'gatavojas') return [['gatavojies', gatavojiesZina(st)]];
     if (st && st.idx >= 0 && st.idx < st.jautajumi.length && st.faze !== 'gaida') {
       const notikumi = [['jautajums', publiskaisJautajums(st, dalibnieksId)]];
       if (st.faze === 'pareiza' && st.pedejaPareiza) notikumi.push(['pareiza_atbilde', st.pedejaPareiza]);
