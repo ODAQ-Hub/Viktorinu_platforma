@@ -18,13 +18,13 @@ function likeParaugs(teksts) {
 async function atrastTemu(db, tema) {
   const t = String(tema).trim();
   if (/^\d+$/.test(t)) {
-    const { rows } = await db.query('SELECT id, nosaukums, apraksts FROM temas WHERE id = $1', [Number(t)]);
+    const { rows } = await db.query('SELECT id, nosaukums, apraksts FROM temas WHERE id = $1 AND dzesta_laiks IS NULL', [Number(t)]);
     return rows[0] ? { tema: rows[0] } : { kluda: `Tēma ar id ${t} nav atrasta. Izmanto temu_saraksts, lai redzētu esošās tēmas.` };
   }
-  const { rows: precizi } = await db.query('SELECT id, nosaukums, apraksts FROM temas WHERE lower(nosaukums) = lower($1)', [t]);
+  const { rows: precizi } = await db.query('SELECT id, nosaukums, apraksts FROM temas WHERE lower(nosaukums) = lower($1) AND dzesta_laiks IS NULL', [t]);
   if (precizi[0]) return { tema: precizi[0] };
   const { rows: daleji } = await db.query(
-    "SELECT id, nosaukums, apraksts FROM temas WHERE nosaukums ILIKE $1 ESCAPE '\\' ORDER BY nosaukums LIMIT 10",
+    "SELECT id, nosaukums, apraksts FROM temas WHERE nosaukums ILIKE $1 ESCAPE '\\' AND dzesta_laiks IS NULL ORDER BY nosaukums LIMIT 10",
     [likeParaugs(t)],
   );
   if (daleji.length === 1) return { tema: daleji[0] };
@@ -56,8 +56,8 @@ export async function temuSaraksts(db, { meklet } = {}) {
             (SELECT count(*)::int FROM jautajumi j WHERE j.tema_id = t.id) AS jautajumi,
             (SELECT count(*)::int FROM kartas k WHERE k.tema_id = t.id AND k.statuss = 'pabeigta') AS speleta
        FROM temas t
-      WHERE $1::text IS NULL OR t.nosaukums ILIKE $1 ESCAPE '\\' OR t.apraksts ILIKE $1 ESCAPE '\\'
-         OR EXISTS (SELECT 1 FROM jautajumi j WHERE j.tema_id = t.id AND j.teksts ILIKE $1 ESCAPE '\\')
+      WHERE t.dzesta_laiks IS NULL AND ($1::text IS NULL OR t.nosaukums ILIKE $1 ESCAPE '\\' OR t.apraksts ILIKE $1 ESCAPE '\\'
+         OR EXISTS (SELECT 1 FROM jautajumi j WHERE j.tema_id = t.id AND j.teksts ILIKE $1 ESCAPE '\\'))
       ORDER BY t.nosaukums
       LIMIT 100`,
     [m ? likeParaugs(m) : null],
@@ -234,7 +234,7 @@ export async function grutakieJautajumi(db, { tema, limits = 10, minAtbildes = 3
        FROM jautajumi j
        JOIN temas t ON t.id = j.tema_id
        JOIN atbildes_speletaju a ON a.jautajums_id = j.id
-      WHERE $1::int IS NULL OR j.tema_id = $1
+      WHERE t.dzesta_laiks IS NULL AND ($1::int IS NULL OR j.tema_id = $1)
       GROUP BY j.id, t.nosaukums
      HAVING count(a.id) >= $2
       ORDER BY count(a.id) FILTER (WHERE a.pareiza)::float / count(a.id), count(a.id) DESC, j.id

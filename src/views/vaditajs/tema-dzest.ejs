@@ -1,0 +1,26 @@
+<%- include('../partials/galva') %>
+
+<p><a href="/temas/<%= tema.id %>">← <%= tema.nosaukums %></a></p>
+
+<section class="kartite">
+  <% if (kluda) { %>
+    <h1>Tēmu nevar dzēst</h1>
+    <div class="kludu-kopsavilkums" role="alert"><%= kluda %></div>
+    <div class="formas-pogas">
+      <a class="poga" href="/temas/<%= tema.id %>">Atpakaļ uz tēmu</a>
+    </div>
+  <% } else { %>
+    <h1>Vai tiešām vēlies dzēst?</h1>
+    <p>Tēma: <strong>„<%= tema.nosaukums %>”</strong> (<%= tema.skaits %> jaut.)</p>
+    <p class="blavs">
+      Ja tēma nav spēlēta, to izdzēsīs kopā ar jautājumiem un atbildēm.
+      Ja tā bija beigušās spēlēs, tēmu paslēps: to vairs neredzēs bibliotēkā un spēles izveidē, bet veco spēļu rezultāti saglabāsies.
+    </p>
+    <form method="post" action="/vaditajs/temas/<%= tema.id %>/dzest" class="formas-pogas">
+      <button class="poga poga-bistama" type="submit">Dzēst</button>
+      <a class="poga" href="/temas/<%= tema.id %>">Atcelt</a>
+    </form>
+  <% } %>
+</section>
+
+<%- include('../partials/kajene') %>

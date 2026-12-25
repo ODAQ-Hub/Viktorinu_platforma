@@ -21,7 +21,7 @@ export async function izveidotSpeli({ temas, taimeris_s, jautajumu_skaits, derig
   const { rows: temuDati } = await pool.query(
     `SELECT t.id, t.nosaukums, count(j.id)::int AS skaits
        FROM temas t LEFT JOIN jautajumi j ON j.tema_id = t.id
-      WHERE t.id = ANY($1::int[])
+      WHERE t.id = ANY($1::int[]) AND t.dzesta_laiks IS NULL
       GROUP BY t.id`,
     [temas],
   );
@@ -40,6 +40,14 @@ export async function izveidotSpeli({ temas, taimeris_s, jautajumu_skaits, derig
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // FOR SHARE: kamēr spēle tiek veidota, tās tēmas nevar vienlaikus izdzēst vai paslēpt
+    const { rowCount: aktivas } = await client.query(
+      'SELECT 1 FROM temas WHERE id = ANY($1::int[]) AND dzesta_laiks IS NULL FOR SHARE',
+      [temas],
+    );
+    if (aktivas !== TEMU_SKAITS) {
+      throw new SpelesKluda('Kāda no izvēlētajām tēmām vairs neeksistē. Atjauno lapu un izvēlies vēlreiz.', 'temas');
+    }
     let spele;
     for (let meginajums = 0; !spele; meginajums++) {
       try {

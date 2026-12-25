@@ -35,6 +35,7 @@ async function spelesFormasDati() {
   const { rows: temas } = await pool.query(
     `SELECT t.id, t.nosaukums, count(j.id)::int AS skaits
        FROM temas t LEFT JOIN jautajumi j ON j.tema_id = t.id
+      WHERE t.dzesta_laiks IS NULL
       GROUP BY t.id ORDER BY t.nosaukums`,
   );
   const { rows: speles } = await pool.query(

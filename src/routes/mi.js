@@ -16,7 +16,7 @@ export const miRouter = Router();
 async function atrastTemu(param) {
   const id = Number(param);
   if (!Number.isSafeInteger(id) || id < 1) return null;
-  const { rows: [tema] } = await pool.query('SELECT id, nosaukums, apraksts FROM temas WHERE id = $1', [id]);
+  const { rows: [tema] } = await pool.query('SELECT id, nosaukums, apraksts FROM temas WHERE id = $1 AND dzesta_laiks IS NULL', [id]);
   return tema ?? null;
 }
 

@@ -62,7 +62,10 @@ async function saglabatTemu(req, res, tema) {
 
 async function atrastTemu(id) {
   if (!id) return null;
-  const { rows: [tema] } = await pool.query('SELECT id, nosaukums, apraksts FROM temas WHERE id = $1', [id]);
+  const { rows: [tema] } = await pool.query(
+    'SELECT id, nosaukums, apraksts FROM temas WHERE id = $1 AND dzesta_laiks IS NULL',
+    [id],
+  );
   return tema ?? null;
 }
 
@@ -82,6 +85,70 @@ vaditajsRouter.post('/vaditajs/temas/:id', async (req, res, next) => {
   const tema = await atrastTemu(idNo(req.params.id));
   if (!tema) return next();
   await saglabatTemu(req, res, tema);
+});
+
+// ---------- Tēmas dzēšana ----------
+// GET parāda apstiprinājumu ("Vai tiešām vēlies dzēst?"), dzēš tikai POST.
+// - tēma nav nevienā spēlē → izdzēš (jautājumi un atbildes ar CASCADE);
+// - tēma ir spēlē, kas nav beigusies → noraida;
+// - tēma ir tikai beigušās spēlēs → paslēpj (dzesta_laiks), jo kartas → temas ir RESTRICT
+//   un veco spēļu rezultātiem jāsaglabājas.
+const NEBEIGTA_SPELE =
+  'Tēma ir iekļauta spēlē, kas vēl nav beigusies, tāpēc to nevar dzēst. Vispirms beidz spēli vadītāja panelī.';
+
+function dzesanasLapa(res, tema, kluda = null, statuss = 200) {
+  res.status(statuss).render('vaditajs/tema-dzest', { virsraksts: `Dzēst tēmu: ${tema.nosaukums}`, tema, kluda });
+}
+
+vaditajsRouter.get('/vaditajs/temas/:id/dzest', async (req, res, next) => {
+  const tema = await atrastTemu(idNo(req.params.id));
+  if (!tema) return next();
+  const { rows: [s] } = await pool.query('SELECT count(*)::int AS skaits FROM jautajumi WHERE tema_id = $1', [tema.id]);
+  dzesanasLapa(res, { ...tema, skaits: s.skaits });
+});
+
+vaditajsRouter.post('/vaditajs/temas/:id/dzest', async (req, res, next) => {
+  const id = idNo(req.params.id);
+  if (!id) return next();
+  const client = await pool.connect();
+  let rezultats;
+  let tema;
+  try {
+    await client.query('BEGIN');
+    // FOR UPDATE: vienlaikus nevar izveidot spēli ar šo tēmu (spēles izveide lieto FOR SHARE)
+    ({ rows: [tema] } = await client.query(
+      'SELECT id, nosaukums FROM temas WHERE id = $1 AND dzesta_laiks IS NULL FOR UPDATE',
+      [id],
+    ));
+    if (!tema) {
+      await client.query('ROLLBACK');
+      return next();
+    }
+    const { rows: [speles] } = await client.query(
+      `SELECT count(*)::int AS visas,
+              count(*) FILTER (WHERE s.statuss <> 'beigusies')::int AS nebeigtas
+         FROM speles_temas st JOIN speles s ON s.id = st.spele_id
+        WHERE st.tema_id = $1`,
+      [id],
+    );
+    if (speles.nebeigtas > 0) {
+      rezultats = 'nebeigta';
+    } else if (speles.visas === 0) {
+      await client.query('DELETE FROM temas WHERE id = $1', [id]);
+      rezultats = 'izdzesta';
+    } else {
+      await client.query('UPDATE temas SET dzesta_laiks = now() WHERE id = $1', [id]);
+      rezultats = 'paslepta';
+    }
+    await client.query(rezultats === 'nebeigta' ? 'ROLLBACK' : 'COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+  if (rezultats === 'nebeigta') return dzesanasLapa(res, tema, NEBEIGTA_SPELE, 409);
+  res.redirect(303, `/temas?dzesta=${rezultats}&nosaukums=${encodeURIComponent(tema.nosaukums)}`);
 });
 
 // ---------- Jautājumi ----------
@@ -145,7 +212,7 @@ async function atrastJautajumu(id) {
     `SELECT j.id, j.tema_id, j.teksts, j.veids, j.attela_url, j.gruti, j.avots,
             t.nosaukums AS tema_nosaukums
        FROM jautajumi j JOIN temas t ON t.id = j.tema_id
-      WHERE j.id = $1`,
+      WHERE j.id = $1 AND t.dzesta_laiks IS NULL`,
     [id],
   );
   if (!jautajums) return null;

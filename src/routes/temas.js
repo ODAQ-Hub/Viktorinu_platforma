@@ -31,10 +31,11 @@ temasRouter.get('/temas', async (req, res) => {
             (SELECT count(*) FROM kartas k WHERE k.tema_id = t.id)::int AS speleta
        FROM temas t
        LEFT JOIN jautajumi j ON j.tema_id = t.id
-      WHERE $1 = ''
+      WHERE t.dzesta_laiks IS NULL
+        AND ($1 = ''
          OR t.nosaukums ILIKE $2
          OR t.apraksts ILIKE $2
-         OR EXISTS (SELECT 1 FROM jautajumi jj WHERE jj.tema_id = t.id AND jj.teksts ILIKE $2)
+         OR EXISTS (SELECT 1 FROM jautajumi jj WHERE jj.tema_id = t.id AND jj.teksts ILIKE $2))
       GROUP BY t.id
      HAVING count(j.id) >= $3
       ORDER BY ${KARTOSANA[kartot]}`,
@@ -48,6 +49,9 @@ temasRouter.get('/temas', async (req, res) => {
     kartot,
     gatavas,
     minSpelei: MIN_SPELEI,
+    // Paziņojums pēc tēmas dzēšanas (nosaukums tiek parādīts ar EJS aizstāšanu)
+    dzesta: ['izdzesta', 'paslepta'].includes(req.query.dzesta) ? req.query.dzesta : null,
+    dzestaNosaukums: typeof req.query.nosaukums === 'string' ? req.query.nosaukums.slice(0, 100) : '',
   });
 });
 
@@ -58,7 +62,7 @@ temasRouter.get('/temas/:id', async (req, res, next) => {
   const { rows: [tema] } = await pool.query(
     `SELECT t.id, t.nosaukums, t.apraksts, t.izveidota,
             (SELECT count(*) FROM kartas k WHERE k.tema_id = t.id)::int AS speleta
-       FROM temas t WHERE t.id = $1`,
+       FROM temas t WHERE t.id = $1 AND t.dzesta_laiks IS NULL`,
     [id],
   );
   if (!tema) return next();
